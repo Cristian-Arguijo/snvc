@@ -1,0 +1,118 @@
+import { z } from "zod";
+import { ROLES } from "../constants/roles";
+
+// ───── Web (DNI + password) ─────
+export const loginSchema = z.object({
+  numeroIdentidad: z.string().min(1, "El número de identidad es obligatorio"),
+  password: z.string().min(8, "Mínimo 8 caracteres"),
+})
+
+export type LoginInput = z.infer<typeof loginSchema>
+
+// ───── Mobile: 3 métodos ─────
+
+/** Padre login: QR (string del QR como payload) */
+export const loginQrSchema = z.object({
+  method: z.literal("qr"),
+  qrPayload: z.string().min(8, "QR inválido"),
+});
+
+export type LoginQrInput = z.infer<typeof loginQrSchema>;
+
+/** Personal login: código de empleado + contraseña */
+export const loginEmployeeSchema = z.object({
+  method: z.literal("employee_code"),
+  codigo: z.string().min(3, "Código de empleado requerido"),
+  password: z.string().min(8, "Mínimo 8 caracteres"),
+});
+
+export type LoginEmployeeInput = z.infer<typeof loginEmployeeSchema>;
+
+/** Unión discriminada para login mobile */
+export const loginMobileSchema = z.discriminatedUnion("method", [
+  loginQrSchema,
+  loginEmployeeSchema,
+]);
+
+export type LoginMobileInput = z.infer<typeof loginMobileSchema>;
+
+/** Web register: con DNI */
+export const registerStep1Schema = z.object({
+  numeroIdentidad: z.string().regex(/^\d{4}-\d{4}-\d{5}$/, "Formato: 0801-1990-12345"),
+  nombres: z.string().min(2, "Mínimo 2 caracteres"),
+  apellidos: z.string().min(2, "Mínimo 2 caracteres"),
+  telefono: z.string().length(8, "El teléfono debe tener 8 dígitos")
+    .regex(/^\d{8}$/, "Solo dígitos, sin espacios ni guiones"),
+  sexo: z.enum(["M", "F", "O"], { required_error: "Selecciona el sexo" }),
+  fechaNacimiento: z
+    .string()
+    .min(1, "Fecha de nacimiento obligatoria")
+    .refine(
+      (d) => {
+        const date = new Date(d)
+        const hoy = new Date()
+        const hace120Anios = new Date()
+        hace120Anios.setFullYear(hoy.getFullYear() - 120)
+        return date <= hoy && date >= hace120Anios
+      },
+      { message: "Fecha inválida" }
+    ),
+})
+export type RegisterStep1Input = z.infer<typeof registerStep1Schema>
+
+export const registerStep2Schema = z
+  .object({
+    password: z.string().min(8, "Mínimo 8 caracteres"),
+    confirmPassword: z.string().min(8, "Mínimo 8 caracteres"),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: "Las contraseñas no coinciden",
+    path: ["confirmPassword"],
+  });
+
+export type RegisterStep2Input = z.infer<typeof registerStep2Schema>;
+
+export const registerStep3Schema = z.object({
+  rol: z.literal(ROLES.PADRE_ENCARGADO),
+  centroId: z.string().min(1, "Selecciona un centro"),
+})
+
+export type RegisterStep3Input = z.infer<typeof registerStep3Schema>;
+
+// ───── OTP ─────
+export const otpSchema = z.object({
+  userId: z.string().min(1, "ID de usuario requerido"),
+  code: z
+    .string()
+    .length(6, "El código tiene 6 dígitos")
+    .regex(/^\d{6}$/, "Solo dígitos"),
+});
+
+export type OtpInput = z.infer<typeof otpSchema>;
+
+// ───── Personal: registro de vacuna (online u offline) ─────
+export const registrarVacunaSchema = z.object({
+  tipoVacuna: z.string().min(1, "Tipo de vacuna obligatorio"),
+  lote: z.string().min(1, "Lote obligatorio"),
+  fechaAplicacion: z.string().min(1, "Fecha de aplicación obligatoria"),
+  observaciones: z.string().max(500, "Máximo 500 caracteres").optional(),
+});
+
+export type RegistrarVacunaInput = z.infer<typeof registrarVacunaSchema>;
+
+/** Login por número de identidad (padre) */
+export const loginIdentidadSchema = z.object({
+  numeroIdentidad: z.string().regex(/^\d{4}-\d{4}-\d{5}$/, "Formato: 0801-1990-12345"),
+  password: z.string().min(8, "Mínimo 8 caracteres"),
+});
+
+export type LoginIdentidadInput = z.infer<typeof loginIdentidadSchema>;
+
+/** Login por código de empleado (personal/admin) */
+export const loginEmpleadoSchema = z.object({
+  codigoEmpleado: z.string().min(1, "Ingresa tu código de empleado"),
+  centroSaludId: z.string().min(1, "Selecciona un centro de salud"),
+  password: z.string().min(8, "Mínimo 8 caracteres"),
+});
+
+export type LoginEmpleadoInput = z.infer<typeof loginEmpleadoSchema>;

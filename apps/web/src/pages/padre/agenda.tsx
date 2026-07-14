@@ -1,0 +1,145 @@
+import { Link, useParams } from "react-router-dom";
+import { diferenciaDias, formatFecha } from "@sncv/shared";
+import { useEsquemaHijo, useHijos } from "@/hooks/use-padre";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton, EmptyState, ErrorState } from "@/components/ui/feedback";
+import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+
+export function AgendaPage() {
+  const params = useParams<{ id: string }>();
+  const hijoId = typeof params.id === "string" ? params.id : "";
+  const { data: hijos } = useHijos();
+  const { data, isLoading, isError, refetch } = useEsquemaHijo(hijoId);
+  const hijo = hijos?.find((h) => h.id === hijoId);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-20 w-full" />
+        ))}
+      </div>
+    );
+  }
+
+  if (isError) {
+    return <ErrorState message="No pudimos cargar la agenda." onRetry={refetch} />;
+  }
+
+  if (!data) {
+    return <EmptyState title="Sin datos" description="No se encontró información del hijo." />;
+  }
+
+  const hoy = new Date().toISOString();
+  const ordenadas = [...data.proximas].sort(
+    (a, b) => new Date(a.fecha_estimada).getTime() - new Date(b.fecha_estimada).getTime(),
+  );
+
+  return (
+    <div>
+      <div className="mb-3 md:hidden">
+        <Link
+          to={`/hijos/${hijoId}`}
+          className="text-sm text-primary-600 font-body font-medium hover:underline"
+        >
+          ← Volver
+        </Link>
+      </div>
+
+      <header className="mb-4 md:mb-6">
+        <p className="text-[10px] font-mono uppercase tracking-widest text-primary-600 mb-1 hidden md:block">
+          {hijo?.nombres} {hijo?.apellidos}
+        </p>
+        <h1 className="font-display text-2xl md:text-3xl font-semibold text-neutral-900 leading-tight">
+          Agenda de vacunas
+        </h1>
+        <p className="mt-1 text-sm text-neutral-600 font-body">
+          Próximas vacunas recomendadas según el esquema nacional.
+        </p>
+      </header>
+
+      {ordenadas.length === 0 ? (
+        <EmptyState title="Sin agenda próxima" description="No hay vacunas programadas en el corto plazo." />
+      ) : (
+        <>
+          <div className="md:hidden space-y-3">
+            {ordenadas.map((v) => {
+              const dias = diferenciaDias(hoy, v.fecha_estimada);
+              return <AgendaCardMobile key={v.id} nombre={v.nombre} fecha={v.fecha_estimada} dias={dias} />;
+            })}
+          </div>
+          <div className="hidden md:block card-surface overflow-hidden">
+            <Table>
+              <THead>
+                <TR>
+                  <TH>Vacuna</TH>
+                  <TH>Fecha recomendada</TH>
+                  <TH>Estado</TH>
+                  <TH className="text-right">Días</TH>
+                </TR>
+              </THead>
+              <TBody>
+                {ordenadas.map((v) => {
+                  const dias = diferenciaDias(hoy, v.fecha_estimada);
+                  return <AgendaRow key={v.id} nombre={v.nombre} fecha={v.fecha_estimada} dias={dias} />;
+                })}
+              </TBody>
+            </Table>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function EstadoPorDias({ dias }: { dias: number }) {
+  if (dias < 0) {
+    return (
+      <Badge variant="danger">
+        {Math.abs(dias)} {Math.abs(dias) === 1 ? "día vencida" : "días vencida"}
+      </Badge>
+    );
+  }
+  if (dias < 7) {
+    return <Badge variant="warning">{dias} {dias === 1 ? "día" : "días"}</Badge>;
+  }
+  return <Badge variant="primary">En {dias} {dias === 1 ? "día" : "días"}</Badge>;
+}
+
+function AgendaCardMobile({ nombre, fecha, dias }: { nombre: string; fecha: string; dias: number }) {
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-display font-semibold text-neutral-900">{nombre}</p>
+          <p className="text-xs text-neutral-600 font-mono mt-1">{formatFecha(fecha)}</p>
+        </div>
+        <EstadoPorDias dias={dias} />
+      </div>
+    </Card>
+  );
+}
+
+function AgendaRow({ nombre, fecha, dias }: { nombre: string; fecha: string; dias: number }) {
+  return (
+    <TR>
+      <TD>
+        <p className="font-medium text-neutral-900">{nombre}</p>
+      </TD>
+      <TD className="font-mono text-xs text-neutral-700">{formatFecha(fecha)}</TD>
+      <TD>
+        {dias < 0 ? (
+          <Badge variant="danger">Vencida</Badge>
+        ) : dias < 7 ? (
+          <Badge variant="warning">Próxima</Badge>
+        ) : (
+          <Badge variant="primary">Programada</Badge>
+        )}
+      </TD>
+      <TD className="text-right font-mono text-xs">
+        <EstadoPorDias dias={dias} />
+      </TD>
+    </TR>
+  );
+}

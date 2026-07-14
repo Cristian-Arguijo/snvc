@@ -1,0 +1,82 @@
+import { NavLink } from "react-router-dom";
+import { ROLES, ROLES_LABELS, type Rol } from "@sncv/shared";
+import { cn } from "@/lib/cn";
+import { useAuth } from "@/hooks/use-auth";
+import { Logo } from "@/components/ui/logo";
+import { Icon } from "@/components/ui/icon";
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: "chart" | "globe" | "cog" | "id";
+  roles: Rol[];
+  badge?: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { to: "/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD, ROLES.ADMIN_CENTRO] },
+  { to: "/vacunas", label: "Vacunas pendientes", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/historial", label: "Historial", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/hijos", label: "Mis hijos", icon: "id", roles: [ROLES.PADRE] },
+  { to: "/qr", label: "QR delegación", icon: "cog", roles: [ROLES.PADRE] },
+];
+
+interface SidebarProps {
+  onNavigate?: () => void;
+}
+
+export function Sidebar({ onNavigate }: SidebarProps = {}) {
+  const { user } = useAuth();
+  if (!user) return null;
+  const items = NAV_ITEMS.filter((i) => i.roles.includes(user.rol));
+
+  return (
+    <aside className="w-64 shrink-0 border-r border-neutral-300 bg-white flex flex-col h-screen sticky top-0">
+      <div className="px-6 py-6 border-b border-neutral-300">
+        <Logo width={120} />
+      </div>
+
+      <nav className="flex-1 px-3 py-5 overflow-y-auto" aria-label="Navegación principal">
+        <p className="px-3 mb-3 text-[10px] font-mono uppercase tracking-widest text-neutral-500">
+          {ROLES_LABELS[user.rol]}
+        </p>
+        <ul className="space-y-1">
+          {items.map((item) => (
+            <li key={item.to}>
+              <NavLink
+                to={item.to}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-3 px-3 h-10 rounded-md text-sm font-body font-medium transition-colors",
+                    isActive
+                      ? "bg-tint-cyan text-primary-700"
+                      : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900",
+                  )
+                }
+              >
+                <span
+                  className="flex h-5 w-5 items-center justify-center shrink-0"
+                  aria-hidden
+                >
+                  <Icon name={item.icon} size={20} />
+                </span>
+                <span className="flex-1">{item.label}</span>
+                {item.badge && (
+                  <span className="font-mono text-[10px] bg-primary-100 text-primary-700 px-1.5 py-0.5 rounded">
+                    {item.badge}
+                  </span>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="px-6 py-4 border-t border-neutral-300">
+        <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 mb-1">Versión</p>
+        <p className="text-xs text-neutral-700 font-body">0.1.0</p>
+      </div>
+    </aside>
+  );
+}
