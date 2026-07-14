@@ -2018,6 +2018,14 @@ ALTER TABLE ONLY public.usuarios
 ALTER TABLE ONLY public.usuarios
     ADD CONSTRAINT usuarios_municipio_id_fkey FOREIGN KEY (municipio_id) REFERENCES public.municipios(id);
 
+ALTER TABLE public.usuarios
+  ADD COLUMN actualizado_en timestamp with time zone DEFAULT NOW();
+
+ALTER TABLE public.infantes
+  ADD COLUMN actualizado_en timestamp with time zone DEFAULT NOW();
+
+ALTER TABLE public.carnet_vacunacion
+  ADD COLUMN actualizado_en timestamp with time zone DEFAULT NOW();
 
 --
 -- TOC entry 6231 (class 0 OID 17903)
