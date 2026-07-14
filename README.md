@@ -355,36 +355,3 @@ El paquete shared no está compilado:
 ```bash
 pnpm --filter @sncv/shared build
 ```
-
-### Error de BD al hacer login
-
-Verificar:
-
-- Las variables `DB_*` en `apps/api/.env` son correctas
-- La BD existe y tiene el esquema aplicado
-- El usuario que intentás loguear existe y `activo = true`
-- Si ves `record «new» has no field «actualizado_en»`, falta la migración: `ALTER TABLE <tabla> ADD COLUMN actualizado_en timestamp with time zone DEFAULT NOW();`
-
-### Error 401 en `/api/auth/refresh`
-
-Comportamiento esperado en el boot si no hay sesión previa. El frontend lo maneja redirigiendo a `/login`. Si aparece en otros contextos, verificar que la cookie `sncv_refresh` no esté bloqueada por el navegador.
-
-### Error de CORS (`Access-Control-Allow-Credentials`)
-
-Verificar que `apps/api/src/index.ts` tenga:
-
-```ts
-app.use(cors({
-  origin: "http://localhost:5173",
-  credentials: true,
-}))
-```
-
-## Licencia
-
-Privada y propietaria. Todos los derechos reservados.
-
----
-
-**Versión:** 0.1.0 (Fase A)
-**Mantenedor:** [Tu nombre / equipo](mailto:tu@email.com)
