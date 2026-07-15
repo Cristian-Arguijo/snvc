@@ -93,7 +93,7 @@ sncv/
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/TU_USUARIO/sncv.git
+git clone https://github.com/jafeteli/Sis_Hospitalario.git
 cd sncv
 
 # 2. Instalar dependencias del monorepo
