@@ -56,7 +56,7 @@ export function VerifyOtpPage() {
     onSuccess: (session) => {
       setSession(session);
       toast.success("Cuenta verificada");
-      navigate("/dashboard", { replace: true });
+      navigate("/", { replace: true });
     },
     onError: (err) => {
       toast.error(getApiErrorMessage(err, "Código inválido o expirado"));
