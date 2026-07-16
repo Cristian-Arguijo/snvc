@@ -6,6 +6,7 @@ import "./db/client"
 import { authRouter } from "./routes/auth"
 import { tenantsRouter } from "./routes/tenants"
 import { pacientesRouter } from "./routes/pacientes"
+import { centrosRouter } from "./routes/centros"
 import cookieParser from "cookie-parser"
 dotenv.config()
 
@@ -22,6 +23,7 @@ app.use(express.json())
 app.use("/api/auth", authRouter)
 app.use("/api/me", tenantsRouter)
 app.use("/api/padres", pacientesRouter)
+app.use("/api/centros", centrosRouter)
 
 // Health check — para verificar que el backend responde
 app.get("/api/health", (_req, res) => {
