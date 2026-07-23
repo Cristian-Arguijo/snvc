@@ -37,7 +37,7 @@ export function VacunasPendientesPage() {
   const filter = useMemo(
     () => ({
       estado: "pendiente_verificacion" as const,
-      tipoVacuna: isTipoVacuna(tipoVacuna) ? tipoVacuna : undefined,
+      vacunaNombre: isTipoVacuna(tipoVacuna) ? tipoVacuna : undefined,
       cursor: cursor ?? undefined,
       limit: PAGE_SIZE,
     }),

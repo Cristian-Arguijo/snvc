@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken"
 export interface AuthRequest extends Request {
   userId?: string
   userRol?: string
+  centroId?: number
 }
 
 export function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
@@ -23,5 +24,15 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
     next()
   } catch {
     res.status(401).json({ error: { code: "unauthenticated", message: "Token inválido" } })
+  }
+}
+
+export function requireRole(...roles: string[]) {
+  return (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (!req.userRol || !roles.includes(req.userRol)) {
+      res.status(403).json({ error: { code: "forbidden_role", message: "Rol no autorizado" } })
+      return
+    }
+    next()
   }
 }

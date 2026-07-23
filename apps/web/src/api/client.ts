@@ -7,6 +7,12 @@ let memoryToken: string | null = null;
 let onUnauthorized: (() => void) | null = null;
 let refreshHandler: (() => Promise<AuthSession | null>) | null = null;
 
+let activeCentroId: string | null = null;
+
+export function setActiveCentroId(id: string | null): void {
+  activeCentroId = id;
+}
+
 export function setMemoryToken(token: string | null): void {
   memoryToken = token;
 }
@@ -97,6 +103,16 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+apiClient.interceptors.request.use((config) => {
+  if (memoryToken) {
+    config.headers.set("Authorization", `Bearer ${memoryToken}`);
+  }
+  if (activeCentroId) {
+    config.headers.set("X-Centro-Id", activeCentroId);
+  }
+  return config;
+});
 
 export interface ApiErrorShape {
   code: string;

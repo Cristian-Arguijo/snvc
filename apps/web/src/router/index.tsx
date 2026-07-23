@@ -62,7 +62,7 @@ const router = createBrowserRouter([
       {
         path: "dashboard",
         element: (
-          <RoleGuard roles={[...FASE_A_ROLES]}>
+          <RoleGuard roles={[ROLES.PERSONAL_VALIDACION]}>
             <DashboardPage />
           </RoleGuard>
         ),
@@ -70,7 +70,7 @@ const router = createBrowserRouter([
       {
         path: "vacunas",
         element: (
-          <RoleGuard roles={[...FASE_A_ROLES]}>
+          <RoleGuard roles={[ROLES.PERSONAL_VALIDACION]}>
             <VacunasPendientesPage />
           </RoleGuard>
         ),
@@ -78,7 +78,7 @@ const router = createBrowserRouter([
       {
         path: "vacunas/:id",
         element: (
-          <RoleGuard roles={[...FASE_A_ROLES]}>
+          <RoleGuard roles={[ROLES.PERSONAL_VALIDACION]}>
             <VacunaDetailPage />
           </RoleGuard>
         ),
@@ -86,7 +86,7 @@ const router = createBrowserRouter([
       {
         path: "historial",
         element: (
-          <RoleGuard roles={[...FASE_A_ROLES]}>
+          <RoleGuard roles={[ROLES.PERSONAL_VALIDACION]}>
             <HistorialPage />
           </RoleGuard>
         ),
@@ -151,6 +151,9 @@ function RootRedirect() {
     return <Navigate to="/hijos" replace />;
   }
   if (user.rol === ROLES.PERSONAL_SALUD) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  if (user.rol === ROLES.PERSONAL_VALIDACION) {
     return <Navigate to="/dashboard" replace />;
   }
   return <Navigate to="/unauthorized" replace />;
