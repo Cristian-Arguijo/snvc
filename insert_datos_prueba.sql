@@ -38,36 +38,36 @@ INSERT INTO public.centros_salud (id, nombre, codigo, tipo, direccion, telefono,
 
 -- 5) usuarios (30 registros: 10 padres/encargados, 10 personal de salud, 5 personal de validación, 5 administradores)
 INSERT INTO public.usuarios (id, numero_identidad, nombres, apellidos, sexo, fecha_nacimiento, telefono, direccion, municipio_id, rol, idioma_id, contrasena_hash, activo) VALUES
-('10000000-0000-0000-0000-000000000001', '0801-1981-00001', 'Pedro', 'Martinez', 'M', '1985-02-11', '90012993', 'Barrio El Centro, Col. Las Flores', 2, 'padre_encargado', 2, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('10000000-0000-0000-0000-000000000002', '0801-1982-00001', 'Laura', 'Rodriguez', 'F', '1986-03-12', '90028024', 'Barrio El Centro, Col. Las Flores', 3, 'padre_encargado', 3, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('10000000-0000-0000-0000-000000000003', '0801-1983-00001', 'Ricardo', 'Hernandez', 'M', '1987-04-13', '90032570', 'Barrio El Centro, Col. Las Flores', 4, 'padre_encargado', 4, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('10000000-0000-0000-0000-000000000004', '0801-1984-00001', 'Rosa', 'Lopez', 'F', '1988-05-14', '90043609', 'Barrio El Centro, Col. Las Flores', 5, 'padre_encargado', 5, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('10000000-0000-0000-0000-000000000005', '0801-1985-00001', 'Pedro', 'Garcia', 'M', '1989-06-15', '90053988', 'Barrio El Centro, Col. Las Flores', 6, 'padre_encargado', 6, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('10000000-0000-0000-0000-000000000006', '0801-1986-00001', 'Carmen', 'Perez', 'F', '1990-07-16', '90062842', 'Barrio El Centro, Col. Las Flores', 7, 'padre_encargado', 7, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('10000000-0000-0000-0000-000000000007', '0801-1987-00001', 'Manuel', 'Sanchez', 'M', '1991-08-17', '90077375', 'Barrio El Centro, Col. Las Flores', 8, 'padre_encargado', 8, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('10000000-0000-0000-0000-000000000008', '0801-1988-00001', 'Elena', 'Ramirez', 'F', '1992-09-18', '90085869', 'Barrio El Centro, Col. Las Flores', 9, 'padre_encargado', 9, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('10000000-0000-0000-0000-000000000009', '0801-1989-00001', 'Diego', 'Torres', 'M', '1993-01-10', '90097828', 'Barrio El Centro, Col. Las Flores', 10, 'padre_encargado', 10, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('10000000-0000-0000-0000-000000000010', '0801-1990-00001', 'Andrea', 'Flores', 'F', '1994-02-11', '90105770', 'Barrio El Centro, Col. Las Flores', 1, 'padre_encargado', 1, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000001', '0801-1991-00002', 'Jose', 'Martinez', 'M', '1980-03-12', '90111128', 'Barrio El Centro, Col. Las Flores', 2, 'personal_salud', 2, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000002', '0801-1992-00002', 'Carmen', 'Rodriguez', 'F', '1981-04-13', '90123554', 'Barrio El Centro, Col. Las Flores', 3, 'personal_salud', 3, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000003', '0801-1993-00002', 'Luis', 'Hernandez', 'M', '1982-05-14', '90137776', 'Barrio El Centro, Col. Las Flores', 4, 'personal_salud', 4, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000004', '0801-1994-00002', 'Laura', 'Lopez', 'F', '1983-06-15', '90146225', 'Barrio El Centro, Col. Las Flores', 5, 'personal_salud', 5, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000005', '0801-1995-00002', 'Pedro', 'Garcia', 'M', '1984-07-16', '90157908', 'Barrio El Centro, Col. Las Flores', 6, 'personal_salud', 6, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000006', '0801-1996-00002', 'Patricia', 'Perez', 'F', '1985-08-17', '90169968', 'Barrio El Centro, Col. Las Flores', 7, 'personal_salud', 7, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000007', '0801-1997-00002', 'Juan', 'Sanchez', 'M', '1986-09-18', '90173021', 'Barrio El Centro, Col. Las Flores', 8, 'personal_salud', 8, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000008', '0801-1998-00002', 'Elena', 'Ramirez', 'F', '1987-01-10', '90181934', 'Barrio El Centro, Col. Las Flores', 9, 'personal_salud', 9, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000009', '0801-1999-00002', 'Ricardo', 'Torres', 'M', '1988-02-11', '90198839', 'Barrio El Centro, Col. Las Flores', 10, 'personal_salud', 10, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('20000000-0000-0000-0000-000000000010', '0801-1980-00002', 'Maria', 'Flores', 'F', '1989-03-12', '90207184', 'Barrio El Centro, Col. Las Flores', 1, 'personal_salud', 1, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('30000000-0000-0000-0000-000000000001', '0801-1981-00003', 'Diego', 'Martinez', 'M', '1978-04-13', '90218761', 'Barrio El Centro, Col. Las Flores', 2, 'personal_validacion', 2, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('30000000-0000-0000-0000-000000000002', '0801-1982-00003', 'Maria', 'Rodriguez', 'F', '1979-05-14', '90225081', 'Barrio El Centro, Col. Las Flores', 3, 'personal_validacion', 3, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('30000000-0000-0000-0000-000000000003', '0801-1983-00003', 'Francisco', 'Hernandez', 'M', '1980-06-15', '90234871', 'Barrio El Centro, Col. Las Flores', 4, 'personal_validacion', 4, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('30000000-0000-0000-0000-000000000004', '0801-1984-00003', 'Gabriela', 'Lopez', 'F', '1981-07-16', '90246999', 'Barrio El Centro, Col. Las Flores', 5, 'personal_validacion', 5, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('30000000-0000-0000-0000-000000000005', '0801-1985-00003', 'Juan', 'Garcia', 'M', '1982-08-17', '90255856', 'Barrio El Centro, Col. Las Flores', 6, 'personal_validacion', 6, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('40000000-0000-0000-0000-000000000001', '0801-1986-00004', 'Manuel', 'Martinez', 'M', '1975-09-18', '90267471', 'Barrio El Centro, Col. Las Flores', 7, 'administrador', 7, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('40000000-0000-0000-0000-000000000002', '0801-1987-00004', 'Rosa', 'Rodriguez', 'F', '1976-01-10', '90277945', 'Barrio El Centro, Col. Las Flores', 8, 'administrador', 8, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('40000000-0000-0000-0000-000000000003', '0801-1988-00004', 'Diego', 'Hernandez', 'M', '1977-02-11', '90287115', 'Barrio El Centro, Col. Las Flores', 9, 'administrador', 9, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('40000000-0000-0000-0000-000000000004', '0801-1989-00004', 'Ana', 'Lopez', 'F', '1978-03-12', '90297344', 'Barrio El Centro, Col. Las Flores', 10, 'administrador', 10, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true),
-('40000000-0000-0000-0000-000000000005', '0801-1990-00004', 'Miguel', 'Garcia', 'M', '1979-04-13', '90308670', 'Barrio El Centro, Col. Las Flores', 1, 'administrador', 1, '$2b$12$KIXQ7Jz0uQe6Y2n8mR5tFeYb1Wd3sVn8sJp2LmQxT9cVoZk4Hn6yO', true);
+('10000000-0000-0000-0000-000000000001', '0801-1981-00001', 'Pedro', 'Martinez', 'M', '1985-02-11', '90012993', 'Barrio El Centro, Col. Las Flores', 2, 'padre_encargado', 2, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('10000000-0000-0000-0000-000000000002', '0801-1982-00001', 'Laura', 'Rodriguez', 'F', '1986-03-12', '90028024', 'Barrio El Centro, Col. Las Flores', 3, 'padre_encargado', 3, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('10000000-0000-0000-0000-000000000003', '0801-1983-00001', 'Ricardo', 'Hernandez', 'M', '1987-04-13', '90032570', 'Barrio El Centro, Col. Las Flores', 4, 'padre_encargado', 4, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('10000000-0000-0000-0000-000000000004', '0801-1984-00001', 'Rosa', 'Lopez', 'F', '1988-05-14', '90043609', 'Barrio El Centro, Col. Las Flores', 5, 'padre_encargado', 5, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('10000000-0000-0000-0000-000000000005', '0801-1985-00001', 'Pedro', 'Garcia', 'M', '1989-06-15', '90053988', 'Barrio El Centro, Col. Las Flores', 6, 'padre_encargado', 6, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('10000000-0000-0000-0000-000000000006', '0801-1986-00001', 'Carmen', 'Perez', 'F', '1990-07-16', '90062842', 'Barrio El Centro, Col. Las Flores', 7, 'padre_encargado', 7, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('10000000-0000-0000-0000-000000000007', '0801-1987-00001', 'Manuel', 'Sanchez', 'M', '1991-08-17', '90077375', 'Barrio El Centro, Col. Las Flores', 8, 'padre_encargado', 8, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('10000000-0000-0000-0000-000000000008', '0801-1988-00001', 'Elena', 'Ramirez', 'F', '1992-09-18', '90085869', 'Barrio El Centro, Col. Las Flores', 9, 'padre_encargado', 9, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('10000000-0000-0000-0000-000000000009', '0801-1989-00001', 'Diego', 'Torres', 'M', '1993-01-10', '90097828', 'Barrio El Centro, Col. Las Flores', 10, 'padre_encargado', 10, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('10000000-0000-0000-0000-000000000010', '0801-1990-00001', 'Andrea', 'Flores', 'F', '1994-02-11', '90105770', 'Barrio El Centro, Col. Las Flores', 1, 'padre_encargado', 1, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000001', '0801-1991-00002', 'Jose', 'Martinez', 'M', '1980-03-12', '90111128', 'Barrio El Centro, Col. Las Flores', 2, 'personal_salud', 2, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000002', '0801-1992-00002', 'Carmen', 'Rodriguez', 'F', '1981-04-13', '90123554', 'Barrio El Centro, Col. Las Flores', 3, 'personal_salud', 3, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000003', '0801-1993-00002', 'Luis', 'Hernandez', 'M', '1982-05-14', '90137776', 'Barrio El Centro, Col. Las Flores', 4, 'personal_salud', 4, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000004', '0801-1994-00002', 'Laura', 'Lopez', 'F', '1983-06-15', '90146225', 'Barrio El Centro, Col. Las Flores', 5, 'personal_salud', 5, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000005', '0801-1995-00002', 'Pedro', 'Garcia', 'M', '1984-07-16', '90157908', 'Barrio El Centro, Col. Las Flores', 6, 'personal_salud', 6, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000006', '0801-1996-00002', 'Patricia', 'Perez', 'F', '1985-08-17', '90169968', 'Barrio El Centro, Col. Las Flores', 7, 'personal_salud', 7, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000007', '0801-1997-00002', 'Juan', 'Sanchez', 'M', '1986-09-18', '90173021', 'Barrio El Centro, Col. Las Flores', 8, 'personal_salud', 8, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000008', '0801-1998-00002', 'Elena', 'Ramirez', 'F', '1987-01-10', '90181934', 'Barrio El Centro, Col. Las Flores', 9, 'personal_salud', 9, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000009', '0801-1999-00002', 'Ricardo', 'Torres', 'M', '1988-02-11', '90198839', 'Barrio El Centro, Col. Las Flores', 10, 'personal_salud', 10, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('20000000-0000-0000-0000-000000000010', '0801-1980-00002', 'Maria', 'Flores', 'F', '1989-03-12', '90207184', 'Barrio El Centro, Col. Las Flores', 1, 'personal_salud', 1, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('30000000-0000-0000-0000-000000000001', '0801-1981-00003', 'Diego', 'Martinez', 'M', '1978-04-13', '90218761', 'Barrio El Centro, Col. Las Flores', 2, 'personal_validacion', 2, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('30000000-0000-0000-0000-000000000002', '0801-1982-00003', 'Maria', 'Rodriguez', 'F', '1979-05-14', '90225081', 'Barrio El Centro, Col. Las Flores', 3, 'personal_validacion', 3, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('30000000-0000-0000-0000-000000000003', '0801-1983-00003', 'Francisco', 'Hernandez', 'M', '1980-06-15', '90234871', 'Barrio El Centro, Col. Las Flores', 4, 'personal_validacion', 4, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('30000000-0000-0000-0000-000000000004', '0801-1984-00003', 'Gabriela', 'Lopez', 'F', '1981-07-16', '90246999', 'Barrio El Centro, Col. Las Flores', 5, 'personal_validacion', 5, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('30000000-0000-0000-0000-000000000005', '0801-1985-00003', 'Juan', 'Garcia', 'M', '1982-08-17', '90255856', 'Barrio El Centro, Col. Las Flores', 6, 'personal_validacion', 6, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('40000000-0000-0000-0000-000000000001', '0801-1986-00004', 'Manuel', 'Martinez', 'M', '1975-09-18', '90267471', 'Barrio El Centro, Col. Las Flores', 7, 'administrador', 7, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('40000000-0000-0000-0000-000000000002', '0801-1987-00004', 'Rosa', 'Rodriguez', 'F', '1976-01-10', '90277945', 'Barrio El Centro, Col. Las Flores', 8, 'administrador', 8, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('40000000-0000-0000-0000-000000000003', '0801-1988-00004', 'Diego', 'Hernandez', 'M', '1977-02-11', '90287115', 'Barrio El Centro, Col. Las Flores', 9, 'administrador', 9, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('40000000-0000-0000-0000-000000000004', '0801-1989-00004', 'Ana', 'Lopez', 'F', '1978-03-12', '90297344', 'Barrio El Centro, Col. Las Flores', 10, 'administrador', 10, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true),
+('40000000-0000-0000-0000-000000000005', '0801-1990-00004', 'Miguel', 'Garcia', 'M', '1979-04-13', '90308670', 'Barrio El Centro, Col. Las Flores', 1, 'administrador', 1, '$2b$10$flg4Rbg75gHvNcgEVgoi8.OcfhYTB.AYOtfrisUCM1gNwz3ouPR8C', true);
 
 -- 6) infantes
 INSERT INTO public.infantes (id, numero_identidad, nombres, apellidos, sexo, fecha_nacimiento, municipio_id, activo) VALUES
@@ -94,6 +94,13 @@ INSERT INTO public.personal_salud (usuario_id, codigo_empleado, municipio_id, ac
 ('20000000-0000-0000-0000-000000000008', 'EMP-1007', 8, true, 8),
 ('20000000-0000-0000-0000-000000000009', 'EMP-1008', 9, true, 9),
 ('20000000-0000-0000-0000-000000000010', 'EMP-1009', 10, true, 10);
+
+INSERT INTO public.personal_salud (usuario_id, codigo_empleado, municipio_id, activo, centro_salud_id) VALUES
+('30000000-0000-0000-0000-000000000001', 'VAL-2000', 2, true, 2),
+('30000000-0000-0000-0000-000000000002', 'VAL-2001', 3, true, 3),
+('30000000-0000-0000-0000-000000000003', 'VAL-2002', 4, true, 4),
+('30000000-0000-0000-0000-000000000004', 'VAL-2003', 5, true, 5),
+('30000000-0000-0000-0000-000000000005', 'VAL-2004', 6, true, 6);
 
 -- 8) tutores_infante
 INSERT INTO public.tutores_infante (id, usuario_id, infante_id) VALUES
@@ -122,6 +129,18 @@ INSERT INTO public.carnet_vacunacion (id, infante_id, vacuna_id, numero_dosis, e
 (DEFAULT, '50000000-0000-0000-0000-000000000008', 8, 1, 'rechazada', '2026-08-10', NULL, NULL, '20000000-0000-0000-0000-000000000008', '30000000-0000-0000-0000-000000000003', NULL, 'No cumple edad mínima', 8, 'Registro de prueba', 8),
 (DEFAULT, '50000000-0000-0000-0000-000000000009', 9, 1, 'aplicada', '2026-09-10', '2026-09-12', NULL, '20000000-0000-0000-0000-000000000009', '30000000-0000-0000-0000-000000000004', '2026-09-13 10:00:00-06', NULL, 9, 'Registro de prueba', 9),
 (DEFAULT, '50000000-0000-0000-0000-000000000010', 10, 1, 'proxima', '2026-01-10', NULL, NULL, '20000000-0000-0000-0000-000000000010', '30000000-0000-0000-0000-000000000005', NULL, NULL, 10, 'Registro de prueba', 10);
+
+INSERT INTO public.carnet_vacunacion
+  (infante_id, vacuna_id, numero_dosis, estado, fecha_programada, fecha_aplicada,
+   registrado_por, municipio_aplicacion_id, observaciones, centro_aplicacion_id) VALUES
+('50000000-0000-0000-0000-000000000002', 3, 1, 'pendiente_verificacion', '2026-07-01', '2026-07-01',
+ '20000000-0000-0000-0000-000000000002', 3, 'Pendiente de validación', 2),
+('50000000-0000-0000-0000-000000000003', 2, 1, 'pendiente_verificacion', '2026-07-02', '2026-07-02',
+ '20000000-0000-0000-0000-000000000003', 4, 'Pendiente de validación', 3),
+('50000000-0000-0000-0000-000000000005', 6, 1, 'pendiente_verificacion', '2026-07-03', '2026-07-03',
+ '20000000-0000-0000-0000-000000000005', 6, 'Pendiente de validación', 5),
+('50000000-0000-0000-0000-000000000006', 7, 1, 'pendiente_verificacion', '2026-07-04', '2026-07-04',
+ '20000000-0000-0000-0000-000000000006', 7, 'Pendiente de validación', 6);
 
 -- 11) delegaciones_qr
 INSERT INTO public.delegaciones_qr (id, tutor_id, infante_id, qr_token_hash, expira_en, usado) VALUES
@@ -161,6 +180,13 @@ INSERT INTO public.usuarios_centros (id, usuario_id, centro_salud_id, activo, vi
 (DEFAULT, '20000000-0000-0000-0000-000000000008', 8, true, '2026-01-08 08:00:00-06'),
 (DEFAULT, '20000000-0000-0000-0000-000000000009', 9, true, '2026-01-09 08:00:00-06'),
 (DEFAULT, '20000000-0000-0000-0000-000000000010', 10, true, '2026-01-10 08:00:00-06');
+
+INSERT INTO public.usuarios_centros (usuario_id, centro_salud_id, activo) VALUES
+('30000000-0000-0000-0000-000000000001', 2, true),
+('30000000-0000-0000-0000-000000000002', 3, true),
+('30000000-0000-0000-0000-000000000003', 4, true),
+('30000000-0000-0000-0000-000000000004', 5, true),
+('30000000-0000-0000-0000-000000000005', 6, true);
 
 -- 14) intentos_login
 INSERT INTO public.intentos_login (id, numero_identidad, ip_address, exitoso) VALUES

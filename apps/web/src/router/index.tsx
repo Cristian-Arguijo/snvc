@@ -62,7 +62,7 @@ const router = createBrowserRouter([
       {
         path: "dashboard",
         element: (
-          <RoleGuard roles={[ROLES.PERSONAL_VALIDACION]}>
+          <RoleGuard roles={[...FASE_A_ROLES]}>
             <DashboardPage />
           </RoleGuard>
         ),
@@ -70,7 +70,7 @@ const router = createBrowserRouter([
       {
         path: "vacunas",
         element: (
-          <RoleGuard roles={[ROLES.PERSONAL_VALIDACION]}>
+          <RoleGuard roles={[...FASE_A_ROLES]}>
             <VacunasPendientesPage />
           </RoleGuard>
         ),
@@ -78,7 +78,7 @@ const router = createBrowserRouter([
       {
         path: "vacunas/:id",
         element: (
-          <RoleGuard roles={[ROLES.PERSONAL_VALIDACION]}>
+          <RoleGuard roles={[...FASE_A_ROLES]}>
             <VacunaDetailPage />
           </RoleGuard>
         ),
@@ -86,7 +86,7 @@ const router = createBrowserRouter([
       {
         path: "historial",
         element: (
-          <RoleGuard roles={[ROLES.PERSONAL_VALIDACION]}>
+          <RoleGuard roles={[...FASE_A_ROLES]}>
             <HistorialPage />
           </RoleGuard>
         ),
