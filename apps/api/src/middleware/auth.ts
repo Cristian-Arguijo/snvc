@@ -5,6 +5,7 @@ import { db } from "../db/client";
 export interface AuthRequest extends Request {
   userId?: string
   userRol?: string
+  centroId?: number
 }
 
 export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
