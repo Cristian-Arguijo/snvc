@@ -114,6 +114,25 @@ export function LoginCodeForm({ onSuccess, onForgotPassword }: LoginCodeFormProp
           disabled={centrosLoading}
         />
       </div>
+      <div className="mb-6">
+        <label
+          htmlFor="password"
+          className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2"
+        >
+          Contraseña
+        </label>
+
+        <Input
+          id="password"
+          type="password"
+          placeholder="********"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          fullWidth
+          className="text-center"
+          {...register("password")}
+        />
+      </div>
 
       <button
         type="button"
