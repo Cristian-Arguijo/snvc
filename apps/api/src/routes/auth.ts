@@ -432,9 +432,13 @@ authRouter.post("/refresh", async (req, res) => {
     }
 
     // Verificar el refresh token
-    let payload: { userId: string; type?: string }
+    let payload: {
+        userId: string;
+        sessionId: string;
+        type?: string;
+      }
     try {
-      payload = jwt.verify(refreshToken, process.env.JWT_SECRET!) as { userId: string; type?: string }
+      payload = jwt.verify(refreshToken, process.env.JWT_SECRET!) as { userId: string; sessionId: string; type?: string }
     } catch {
       res.status(401).json({
         error: { code: "invalid_refresh_token", message: "Sesión expirada" }
@@ -458,11 +462,16 @@ authRouter.post("/refresh", async (req, res) => {
 
     // Generar nuevo access token
     const newToken = jwt.sign(
-      { userId: user.id, rol: user.rol },
+      {
+        userId: user.id,
+        rol: user.rol,
+        sessionId: payload.sessionId,
+      },
       process.env.JWT_SECRET!,
-      { expiresIn: "1h" }
-    )
-
+      {
+        expiresIn: "1h",
+      }
+    );
     res.json({
       token: newToken,
       expiresAt: new Date(Date.now() + 3600_000).toISOString()
