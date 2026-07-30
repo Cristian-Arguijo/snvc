@@ -10,8 +10,8 @@ import { useGenerarDelegacion, useHijos } from "@/hooks/use-padre";
 import { formatFechaHora } from "@sncv/shared";
 
 interface QrResult {
-  token: string;
-  qr_url: string;
+  id: string;
+  qrPayload: string;
   expires_at: string;
   hijoId: string;
 }
@@ -27,7 +27,7 @@ export function QrPage() {
 
   useEffect(() => {
     if (!qr || !canvasRef.current) return;
-    QRCode.toCanvas(canvasRef.current, qr.qr_url, {
+    QRCode.toCanvas(canvasRef.current, qr.qrPayload, {
       width: 280,
       margin: 1,
       color: { dark: "#1A1A1A", light: "#FFFFFF" },
@@ -42,8 +42,8 @@ export function QrPage() {
     mutation.mutate(hijoId, {
       onSuccess: (data) => {
         setQr({
-          token: data.token,
-          qr_url: data.qr_url,
+          id: data.id,
+          qrPayload: data.qr_payload,
           expires_at: data.expires_at,
           hijoId,
         });
@@ -60,16 +60,16 @@ export function QrPage() {
     const shareData = {
       title: "Delegación SNCV",
       text: `Código de delegación para ${hijoSeleccionado?.nombres ?? "el menor"}. Válido hasta ${formatFechaHora(qr.expires_at)}.`,
-      url: qr.qr_url,
+      url: qr.qrPayload,
     };
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await navigator.share(shareData);
       } catch {
-        await copyToClipboard(qr.qr_url);
+        await copyToClipboard(qr.qrPayload);
       }
     } else {
-      await copyToClipboard(qr.qr_url);
+      await copyToClipboard(qr.qrPayload);
     }
   };
 
@@ -155,7 +155,7 @@ export function QrPage() {
               <canvas ref={canvasRef} />
             </div>
             <p className="mt-3 text-[10px] font-mono text-neutral-500 break-all text-center max-w-xs">
-              {qr.qr_url}
+              Este QR es una autorización temporal y no incluye los datos personales del menor.
             </p>
           </div>
 

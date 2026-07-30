@@ -1,5 +1,7 @@
 import { Router } from "express"
+import { createHash, randomBytes } from "crypto"
 import { db } from "../db/client"
+import { crearDelegacionSchema } from "@sncv/shared"
 
 export const pacientesRouter = Router()
 
@@ -110,5 +112,73 @@ pacientesRouter.get("/me/hijos", async (req, res) => {
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
+  }
+})
+
+// POST /api/padres/me/delegacion
+// Crea una autorización temporal para que un tercero acompañe al menor.
+// El QR contiene únicamente un token opaco; los datos del menor se consultan
+// de forma segura cuando el personal de salud lo valida.
+pacientesRouter.post("/me/delegacion", async (req, res) => {
+  const userId = authedUserId(req)
+  if (!userId) {
+    res.status(401).json({ error: { code: "unauthenticated", message: "Sin sesión" } })
+    return
+  }
+
+  const parsed = crearDelegacionSchema.safeParse({
+    infanteId: req.body?.hijo_id,
+    motivo: req.body?.motivo,
+  })
+  if (!parsed.success) {
+    res.status(400).json({ error: { code: "invalid_input", message: "El menor seleccionado no es válido" } })
+    return
+  }
+
+  try {
+    const tutorResult = await db.query(
+      `SELECT 1
+       FROM usuarios u
+       JOIN tutores_infante ti ON ti.usuario_id = u.id
+       JOIN infantes i ON i.id = ti.infante_id
+       WHERE u.id = $1
+         AND u.rol = 'padre_encargado'
+         AND u.activo = true
+         AND i.id = $2
+         AND i.activo = true`,
+      [userId, parsed.data.infanteId],
+    )
+    if (tutorResult.rowCount === 0) {
+      res.status(403).json({ error: { code: "forbidden", message: "No puedes delegar para este menor" } })
+      return
+    }
+
+    const token = randomBytes(32).toString("base64url")
+    const tokenHash = createHash("sha256").update(token).digest("hex")
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000)
+
+    // Solo debe existir una autorización activa por tutor y menor.
+    await db.query(
+      `UPDATE delegaciones_qr
+       SET usado = true
+       WHERE tutor_id = $1 AND infante_id = $2 AND usado = false AND expira_en > NOW()`,
+      [userId, parsed.data.infanteId],
+    )
+
+    const result = await db.query(
+      `INSERT INTO delegaciones_qr (tutor_id, infante_id, qr_token_hash, expira_en)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, expira_en`,
+      [userId, parsed.data.infanteId, tokenHash, expiresAt],
+    )
+    const delegation = result.rows[0]
+    res.status(201).json({
+      id: delegation.id,
+      qr_payload: `SNCV-DELEGACION:v1:${token}`,
+      expires_at: delegation.expira_en,
+    })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: { code: "server_error", message: "No se pudo generar la delegación" } })
   }
 })

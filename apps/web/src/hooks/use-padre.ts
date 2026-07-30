@@ -31,9 +31,9 @@ interface EsquemaHijoCompletoResponse {
 }
 
 interface DelegacionResponse {
-  token: string;
+  id: string;
   expires_at: string;
-  qr_url: string;
+  qr_payload: string;
 }
 
 async function fetchHijos(): Promise<PadreHijo[]> {
