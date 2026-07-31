@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import { ROLES } from "@sncv/shared";
 import { AppShell } from "@/components/layout/app-shell";
-import { AuthGuard, GuestGuard, RoleGuard, FASE_A_ROLES } from "./guards";
+import { AuthGuard, GuestGuard, RoleGuard } from "./guards";
 import { LoginPage } from "@/pages/auth/login";
 import { RegisterPage } from "@/pages/auth/register";
 import { VerifyOtpPage } from "@/pages/auth/verify-otp";
@@ -16,7 +16,14 @@ import { HijoDetailPage } from "@/pages/padre/hijo-detail";
 import { AgendaPage } from "@/pages/padre/agenda";
 import { QrPage } from "@/pages/padre/qr";
 import { PerfilPage } from "@/pages/padre/perfil";
+import { AdminDashboardPage } from "@/pages/admin/dashboard";
+import { AdminPersonalPage } from "@/pages/admin/personal";
+import { AdminCrearPersonalPage } from "@/pages/admin/crear-personal";
 import { useAuth } from "@/hooks/use-auth";
+
+const PERSONAL_ROLES = [ROLES.PERSONAL_SALUD] as const;
+const ADMIN_ROLES = [ROLES.ADMINISTRADOR] as const;
+const PADRE_ROLES = [ROLES.PADRE_ENCARGADO] as const;
 
 const router = createBrowserRouter([
   {
@@ -62,7 +69,7 @@ const router = createBrowserRouter([
       {
         path: "dashboard",
         element: (
-          <RoleGuard roles={[...FASE_A_ROLES]}>
+          <RoleGuard roles={[...PERSONAL_ROLES, ...ADMIN_ROLES]}>
             <DashboardPage />
           </RoleGuard>
         ),
@@ -70,7 +77,7 @@ const router = createBrowserRouter([
       {
         path: "vacunas",
         element: (
-          <RoleGuard roles={[...FASE_A_ROLES]}>
+          <RoleGuard roles={[...PERSONAL_ROLES]}>
             <VacunasPendientesPage />
           </RoleGuard>
         ),
@@ -78,7 +85,7 @@ const router = createBrowserRouter([
       {
         path: "vacunas/:id",
         element: (
-          <RoleGuard roles={[...FASE_A_ROLES]}>
+          <RoleGuard roles={[...PERSONAL_ROLES]}>
             <VacunaDetailPage />
           </RoleGuard>
         ),
@@ -86,15 +93,39 @@ const router = createBrowserRouter([
       {
         path: "historial",
         element: (
-          <RoleGuard roles={[...FASE_A_ROLES]}>
+          <RoleGuard roles={[...PERSONAL_ROLES]}>
             <HistorialPage />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: "admin/dashboard",
+        element: (
+          <RoleGuard roles={[...ADMIN_ROLES]}>
+            <AdminDashboardPage />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: "admin/personal",
+        element: (
+          <RoleGuard roles={[...ADMIN_ROLES]}>
+            <AdminPersonalPage />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: "admin/personal/nuevo",
+        element: (
+          <RoleGuard roles={[...ADMIN_ROLES]}>
+            <AdminCrearPersonalPage />
           </RoleGuard>
         ),
       },
       {
         path: "hijos",
         element: (
-          <RoleGuard roles={[ROLES.PADRE_ENCARGADO]}>
+          <RoleGuard roles={[...PADRE_ROLES]}>
             <HijosPage />
           </RoleGuard>
         ),
@@ -102,7 +133,7 @@ const router = createBrowserRouter([
       {
         path: "hijos/:id",
         element: (
-          <RoleGuard roles={[ROLES.PADRE_ENCARGADO]}>
+          <RoleGuard roles={[...PADRE_ROLES]}>
             <HijoDetailPage />
           </RoleGuard>
         ),
@@ -110,7 +141,7 @@ const router = createBrowserRouter([
       {
         path: "hijos/:id/agenda",
         element: (
-          <RoleGuard roles={[ROLES.PADRE_ENCARGADO]}>
+          <RoleGuard roles={[...PADRE_ROLES]}>
             <AgendaPage />
           </RoleGuard>
         ),
@@ -118,7 +149,7 @@ const router = createBrowserRouter([
       {
         path: "qr",
         element: (
-          <RoleGuard roles={[ROLES.PADRE_ENCARGADO]}>
+          <RoleGuard roles={[...PADRE_ROLES]}>
             <QrPage />
           </RoleGuard>
         ),
@@ -126,7 +157,7 @@ const router = createBrowserRouter([
       {
         path: "perfil",
         element: (
-          <RoleGuard roles={[ROLES.PADRE_ENCARGADO]}>
+          <RoleGuard roles={[...PADRE_ROLES]}>
             <PerfilPage />
           </RoleGuard>
         ),
@@ -152,6 +183,9 @@ function RootRedirect() {
   }
   if (user.rol === ROLES.PERSONAL_SALUD) {
     return <Navigate to="/dashboard" replace />;
+  }
+  if (user.rol === ROLES.ADMINISTRADOR) {
+    return <Navigate to="/admin/dashboard" replace />;
   }
   return <Navigate to="/unauthorized" replace />;
 }

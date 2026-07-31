@@ -6,6 +6,7 @@ export * from "./types/user";
 export * from "./types/tenant";
 export * from "./types/infantes";
 export * from "./types/vacuna";
+export * from "./types/admin";
 
 
 export * from "./schemas/auth";

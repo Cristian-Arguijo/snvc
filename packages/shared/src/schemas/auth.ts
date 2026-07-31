@@ -110,7 +110,9 @@ export type LoginIdentidadInput = z.infer<typeof loginIdentidadSchema>;
 
 /** Login por código de empleado (personal/admin) */
 export const loginEmpleadoSchema = z.object({
-  codigoEmpleado: z.string().min(1, "Ingresa tu código de empleado"),
+  codigoEmpleado: z
+    .string()
+    .regex(/^[A-Z]{3}-\d{3}$/, "Formato: XXX-NNN (ej. ENF-001)"),
   centroSaludId: z.string().min(1, "Selecciona un centro de salud"),
   password: z.string().min(8, "Mínimo 8 caracteres"),
 });

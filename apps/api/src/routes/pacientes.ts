@@ -1,5 +1,7 @@
 import { Router } from "express"
-import { db } from "../db/client"
+import { db } from "../db/client.js"
+import jwt from "jsonwebtoken"
+import { requireAuth } from "../middleware/auth.js"
 
 export const pacientesRouter = Router()
 
@@ -24,7 +26,6 @@ function authedUserId(req: import("express").Request): string | null {
   if (!auth?.startsWith("Bearer ")) return null
   try {
     const token = auth.replace("Bearer ", "")
-    const jwt = require("jsonwebtoken")
     const payload = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string }
     return payload.userId
   } catch {
@@ -33,7 +34,7 @@ function authedUserId(req: import("express").Request): string | null {
 }
 
 // GET /api/padres/me/hijos
-pacientesRouter.get("/me/hijos", async (req, res) => {
+pacientesRouter.get("/me/hijos", requireAuth, async (req, res) => {
   const userId = authedUserId(req)
   if (!userId) {
     res.status(401).json({ error: { code: "unauthenticated", message: "Sin sesión" } })

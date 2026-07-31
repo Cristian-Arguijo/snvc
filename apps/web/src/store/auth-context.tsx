@@ -1,6 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AuthSession, User } from "@sncv/shared";
-import { fetchMe, refreshRequest } from "@/api/auth";
+import { refreshRequest } from "@/api/auth";
 import { setAuthEventHandlers, setMemoryToken } from "@/api/client";
 
 export type AuthStatus = "idle" | "loading" | "authed" | "guest";
@@ -23,7 +23,7 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [status, setStatus] = useState<AuthStatus>("idle");
+  const [status, setStatus] = useState<AuthStatus>("guest");
   const userRef = useRef<User | null>(null);
 
   useEffect(() => {
@@ -84,30 +84,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       refresh: handleRefresh,
     });
   }, [handleRefresh]);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function bootstrap() {
-      setStatus("loading");
-      try {
-        const refreshed = await refreshRequest();
-        if (cancelled) return;
-        setMemoryToken(refreshed.token);
-        setToken(refreshed.token);
-        const me = await fetchMe();
-        if (cancelled) return;
-        setUser(me);
-        setStatus("authed");
-      } catch {
-        if (cancelled) return;
-        setStatus("guest");
-      }
-    }
-    void bootstrap();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({ user, token, status, login: setSession, logout, setSession }),

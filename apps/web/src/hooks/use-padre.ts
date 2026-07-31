@@ -20,8 +20,8 @@ interface EsquemaHijoCompletoResponse {
   aplicadas: Array<{
     id: string;
     nombre: string;
-    fecha_aplicacion: string;
-    tenant_nombre: string;
+    fechaAplicacion: string;
+    centroNommbre: string;
   }>;
   proximas: Array<{
     id: string;
@@ -76,10 +76,6 @@ export function useGenerarDelegacion() {
       queryClient.invalidateQueries({ queryKey: ["padre", "delegaciones"] });
     },
   });
-}
-
-export function useCreateQrDelegacion(): { generarDelegacion: ReturnType<typeof useGenerarDelegacion> } {
-  return { generarDelegacion: useGenerarDelegacion() };
 }
 
 export type { DelegacionResponse, EsquemaHijoCompletoResponse };

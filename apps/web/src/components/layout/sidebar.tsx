@@ -14,11 +14,13 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD, ROLES.ADMIN_CENTRO] },
+  { to: "/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD, ROLES.ADMINISTRADOR] },
   { to: "/vacunas", label: "Vacunas pendientes", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
   { to: "/historial", label: "Historial", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/hijos", label: "Mis hijos", icon: "id", roles: [ROLES.PADRE] },
-  { to: "/qr", label: "QR delegación", icon: "cog", roles: [ROLES.PADRE] },
+  { to: "/admin/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.ADMINISTRADOR] },
+  { to: "/admin/personal", label: "Personal", icon: "id", roles: [ROLES.ADMINISTRADOR] },
+  { to: "/hijos", label: "Mis hijos", icon: "id", roles: [ROLES.PADRE_ENCARGADO] },
+  { to: "/qr", label: "QR delegación", icon: "cog", roles: [ROLES.PADRE_ENCARGADO] },
 ];
 
 interface SidebarProps {

@@ -246,7 +246,7 @@ function VacunasTab({ data }: { data: EsquemaHijoCompletoResponse }) {
 
 function HistorialTab({ data }: { data: EsquemaHijoCompletoResponse }) {
   const ordenadas = [...data.aplicadas].sort(
-    (a, b) => new Date(b.fecha_aplicacion).getTime() - new Date(a.fecha_aplicacion).getTime(),
+    (a, b) => new Date(b.fechaAplicacion).getTime() - new Date(a.fechaAplicacion).getTime(),
   );
   if (ordenadas.length === 0) {
     return <EmptyState title="Sin historial" description="Aún no hay vacunas aplicadas." />;
@@ -261,7 +261,7 @@ function HistorialTab({ data }: { data: EsquemaHijoCompletoResponse }) {
                 {v.nombre}
               </p>
               <p className="text-xs text-neutral-600 font-mono mt-1">
-                {formatFecha(v.fecha_aplicacion)} · {v.tenant_nombre}
+                {formatFecha(v.fechaAplicacion)} · {v.centroNommbre}
               </p>
             </div>
             <EstadoVacunaBadge estado={"aplicada" satisfies EstadoVacuna} />
