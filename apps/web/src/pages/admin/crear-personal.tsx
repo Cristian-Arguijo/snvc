@@ -12,6 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { useCrearPersonal } from "@/hooks/use-admin";
 import { getApiErrorMessage } from "@/api/client";
+import { useAuth } from "@/hooks/use-auth"
 
 interface Centro {
   id: number;
@@ -29,7 +30,7 @@ const crearSchema = z.object({
   telefono: z.string().min(8, "Teléfono debe tener 8 dígitos").regex(/^\d{8}$/, "Solo dígitos"),
   sexo: z.enum(["M", "F", "O"]),
   fechaNacimiento: z.string().min(1, "Fecha obligatoria"),
-  codigoEmpleado: z.string().min(3, "Código de empleado requerido"),
+  codigoEmpleado: z.string().regex(/^[A-Z]{3}-\d{3}$/, "Formato: XXX-001"),
   centroSaludId: z.string().min(1, "Selecciona un centro"),
   password: z.string().min(8, "Mínimo 8 caracteres"),
   confirmPassword: z.string().min(8, "Mínimo 8 caracteres"),
@@ -54,16 +55,27 @@ function formatTelefono(value: string): string {
   return value.replace(/\D/g, "").slice(0, 8)
 }
 
+function formatCodigoEmpleado(value: string): string {
+  const cleaned = value.toUpperCase().replace(/[^A-Z0-9]/g, "")
+  const letters = cleaned.slice(0, 3).replace(/[^A-Z]/g, "")
+  const numbers = cleaned.slice(3, 6).replace(/[^0-9]/g, "")
+  if (numbers.length > 0) return `${letters}-${numbers}`
+  return letters
+}
+
 export function AdminCrearPersonalPage() {
   const navigate = useNavigate();
   const toast = useToast();
+  const { status } = useAuth()
+
 
   const centrosQuery = useQuery({
-    queryKey: ["centros", "public"],
+    queryKey: ["centros", "me"],
     queryFn: async () => {
-      const { data } = await apiClient.get<{ items: Centro[] }>("/centros")
+      const { data } = await apiClient.get<{ items: Centro[] }>("/me/centros")
       return data.items
     },
+    enabled: status === "authed"
   })
   const opcionesCentros = (centrosQuery.data ?? []).map((c) => ({
     value: String(c.id),
@@ -162,7 +174,12 @@ export function AdminCrearPersonalPage() {
             <Input
               label="Código de empleado"
               placeholder="ENF-001"
-              {...register("codigoEmpleado")}
+              {...register("codigoEmpleado", {
+                onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                  const formatted = formatCodigoEmpleado(e.target.value)
+                  setValue("codigoEmpleado", formatted, { shouldValidate: true })
+                }
+              })}
               error={errors.codigoEmpleado?.message}
               fullWidth
             />
@@ -209,11 +226,18 @@ export function AdminCrearPersonalPage() {
 
           <Select
             label="Centro de salud"
-            placeholder={centrosQuery.isLoading ? "Cargando centros..." : "Selecciona un centro"}
+            placeholder={centrosQuery.isLoading ? 
+              "Cargando centros..." 
+              : centrosQuery.data?.length === 0
+                ? "No tienes centros vinculados."  
+              : "Selecciona un centro"}
             value={watch("centroSaludId") ?? ""}
             onChange={(v) => setValue("centroSaludId", v, { shouldValidate: true })}
             options={opcionesCentros}
-            error={errors.centroSaludId?.message}
+            error={
+              centrosQuery.data?.length === 0
+                ? "contactá al super admin para vincularte a un centro"
+                : errors.centroSaludId?.message}
             disabled={centrosQuery.isLoading}
             fullWidth
           />

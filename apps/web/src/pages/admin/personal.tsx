@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { usePersonal, useDesactivarPersonal } from "@/hooks/use-admin";
 import { useToast } from "@/components/ui/toast";
@@ -13,10 +14,13 @@ export function AdminPersonalPage() {
   const toast = useToast();
   const [activoFilter, setActivoFilter] = useState<"" | "true" | "false">("");
   const [target, setTarget] = useState<{ id: string; nombre: string } | null>(null);
+  const [search, setSearch] = useState("")
+  const trimmedSearch = search.trim()
 
-  const { data, isLoading, isError, refetch } = usePersonal(
-    activoFilter ? { activo: activoFilter === "true" } : {}
-  );
+  const { data, isLoading, isError, refetch } = usePersonal({
+    ...(activoFilter ? { activo: activoFilter === "true" } : {}),
+    ...(trimmedSearch.length >= 2 ? { q: trimmedSearch } : {}),
+  });
   const desactivar = useDesactivarPersonal();
 
   const items = data ?? [];
@@ -62,6 +66,20 @@ export function AdminPersonalPage() {
             ))}
           </div>
         </div>
+      </div>
+      <div className="mb-4">
+        <Input
+          label="Búsqueda"
+          placeholder="Buscar por nombre, DNI o código (mín. 2 caracteres)"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          fullWidth
+        />
+        {trimmedSearch.length > 0 && trimmedSearch.length < 2 && (
+          <p className="mt-1 text-xs text-neutral-500 font-body">
+            Escribe al menos 2 caracteres para buscar.
+          </p>
+        )}
       </div>
 
       {isLoading ? (

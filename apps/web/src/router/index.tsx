@@ -69,7 +69,7 @@ const router = createBrowserRouter([
       {
         path: "dashboard",
         element: (
-          <RoleGuard roles={[...PERSONAL_ROLES, ...ADMIN_ROLES]}>
+          <RoleGuard roles={[...PERSONAL_ROLES]}>
             <DashboardPage />
           </RoleGuard>
         ),

@@ -2,16 +2,24 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { CrearPersonalInput, PersonalItem } from "@sncv/shared"
 import { crearPersonal, desactivarPersonal, fetchPersonal } from "@/api/admin"
 
+const MIN_QUERY_LENGTH = 2
+
 export const personalKeys = {
   all: ["admin", "personal"] as const,
-  list: (params: { activo?: boolean; centroId?: number }) =>
-    [...personalKeys.all, "list", params.activo ?? "all", params.centroId ?? "all"] as const,
+  list: (params: { activo?: boolean; centroId?: number; q?: string }) =>
+    [...personalKeys.all, "list", params.activo ?? "all", params.centroId ?? "all", params.q ?? "all"] as const,
 }
 
-export function usePersonal(params: { activo?: boolean; centroId?: number } = {}) {
+export function usePersonal(params: { activo?: boolean; centroId?: number; q?: string } = {}) {
+  
+  const backendParams = { ...params }
+  if (backendParams.q !== undefined && backendParams.q.trim().length < MIN_QUERY_LENGTH) {
+    delete backendParams.q
+  }
   return useQuery({
     queryKey: personalKeys.list(params),
     queryFn: () => fetchPersonal(params),
+    enabled: true,
   })
 }
 

@@ -28,7 +28,6 @@ function toPersonalItem(row: Record<string, unknown>) {
     centroNombre: row.centro_nombre,
     municipioId: row.municipio_id ?? null,
     activo: row.activo_personal === true || row.activo_personal === undefined ? row.activo_usuario : row.activo_personal,
-    creadoEn: row.creado_en ?? null,
   }
 }
 
@@ -42,6 +41,7 @@ adminRouter.get("/personal", async (req: AuthRequest, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`)
   const activoParam = url.searchParams.get("activo")
   const centroIdParam = url.searchParams.get("centroId")
+  const qParam = url.searchParams.get("q")?.trim() ?? ""
 
   try {
     const centroIds = await adminCentroIds(userId)
@@ -61,11 +61,19 @@ adminRouter.get("/personal", async (req: AuthRequest, res) => {
     } else if (activoParam === "false") {
       where += ` AND (ps.activo = false OR u.activo = false)`
     }
+    if (qParam.length >= 2) {
+      const pattern = `%${qParam}%`
+      params.push(pattern)
+      where += ` AND (u.nombres ILIKE $${params.length}
+        OR u.apellidos ILIKE $${params.length}
+        OR u.numero_identidad ILIKE $${params.length}
+        OR ps.codigo_empleado ILIKE $${params.length})`
+    }
 
     const result = await db.query(
       `SELECT
          u.id, u.numero_identidad, u.nombres, u.apellidos, u.telefono,
-         u.activo AS activo_usuario, u.creado_en,
+         u.activo AS activo_usuario,
          ps.codigo_empleado, ps.activo AS activo_personal, ps.municipio_id,
          ps.centro_salud_id, cs.nombre AS centro_nombre
        FROM personal_salud ps
@@ -139,7 +147,7 @@ adminRouter.post("/personal", async (req: AuthRequest, res) => {
          numero_identidad, nombres, apellidos, sexo, fecha_nacimiento,
          telefono, rol, contrasena_hash, activo
        ) VALUES ($1, $2, $3, $4, $5, $6, 'personal_salud', $7, true)
-       RETURNING id, creado_en`,
+       RETURNING id`,
       [numeroIdentidad, nombres, apellidos, sexo || "O", fechaNacimiento || null, telefono || null, hash]
     )
     const newUserId = newUser.rows[0].id
@@ -153,7 +161,7 @@ adminRouter.post("/personal", async (req: AuthRequest, res) => {
     const fresh = await db.query(
       `SELECT
          u.id, u.numero_identidad, u.nombres, u.apellidos, u.telefono,
-         u.activo AS activo_usuario, u.creado_en,
+         u.activo AS activo_usuario,
          ps.codigo_empleado, ps.activo AS activo_personal, ps.municipio_id,
          ps.centro_salud_id, cs.nombre AS centro_nombre
        FROM personal_salud ps
@@ -201,7 +209,7 @@ adminRouter.patch("/personal/:id/desactivar", async (req: AuthRequest, res) => {
     const fresh = await db.query(
       `SELECT
          u.id, u.numero_identidad, u.nombres, u.apellidos, u.telefono,
-         u.activo AS activo_usuario, u.creado_en,
+         u.activo AS activo_usuario,
          ps.codigo_empleado, ps.activo AS activo_personal, ps.municipio_id,
          ps.centro_salud_id, cs.nombre AS centro_nombre
        FROM personal_salud ps

@@ -14,7 +14,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD, ROLES.ADMINISTRADOR] },
+  { to: "/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
   { to: "/vacunas", label: "Vacunas pendientes", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
   { to: "/historial", label: "Historial", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
   { to: "/admin/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.ADMINISTRADOR] },
