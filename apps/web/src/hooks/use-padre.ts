@@ -43,7 +43,7 @@ async function fetchHijos(): Promise<PadreHijo[]> {
 
 async function fetchEsquemaHijo(hijoId: string): Promise<EsquemaHijoCompletoResponse> {
   const { data } = await apiClient.get<EsquemaHijoCompletoResponse>(
-    `/tenants/me/pacientes/${hijoId}/esquema`,
+    `/padres/me/hijos/${hijoId}/esquema`,
   );
   return data;
 }

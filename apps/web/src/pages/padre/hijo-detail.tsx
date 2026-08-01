@@ -40,8 +40,8 @@ export function HijoDetailPage() {
   const params = useParams<{ id: string }>();
   const hijoId = typeof params.id === "string" ? params.id : "";
   const [tab, setTab] = useState<Tab>("vacunas");
-  const { data: hijos } = useHijos();
-  const { data, isLoading, isError, refetch } = useEsquemaHijo(hijoId);
+  const { data: hijos, isLoading: isLoadingHijos, isError: isErrorHijos, refetch: refetchHijos } = useHijos();
+  const { data, isLoading: isLoadingEsquema, isError: isErrorEsquema, refetch: refetchEsquema } = useEsquemaHijo(hijoId);
   const hijo = hijos?.find((h) => h.id === hijoId);
   const { user } = useAuth();
   const toast = useToast();
@@ -50,6 +50,14 @@ export function HijoDetailPage() {
   const delegarForm = useForm<{ motivo: string }>({
     defaultValues: { motivo: "" },
   });
+
+  const isLoading = isLoadingHijos || isLoadingEsquema;
+  const isError = isErrorHijos || isErrorEsquema;
+
+  const handleRetry = () => {
+    refetchHijos();
+    refetchEsquema();
+  };
 
   if (isLoading) {
     return (
@@ -62,7 +70,7 @@ export function HijoDetailPage() {
   }
 
   if (isError) {
-    return <ErrorState message="No pudimos cargar el esquema." onRetry={refetch} />;
+    return <ErrorState message="No pudimos cargar la información del hijo." onRetry={handleRetry} />;
   }
 
   if (!hijo) {

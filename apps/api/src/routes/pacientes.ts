@@ -112,3 +112,121 @@ pacientesRouter.get("/me/hijos", async (req, res) => {
     res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
   }
 })
+
+// GET /api/padres/me/hijos/:id/esquema
+pacientesRouter.get("/me/hijos/:id/esquema", async (req, res) => {
+  const userId = authedUserId(req)
+  if (!userId) {
+    res.status(401).json({ error: { code: "unauthenticated", message: "Sin sesión" } })
+    return
+  }
+
+  // Verificar que el usuario es un padre
+  const userResult = await db.query(
+    `SELECT rol FROM usuarios WHERE id = $1 AND activo = true`,
+    [userId]
+  )
+  const user = userResult.rows[0]
+  if (!user || user.rol !== "padre_encargado") {
+    res.status(403).json({ error: { code: "forbidden_role", message: "Solo padres" } })
+    return
+  }
+
+  const hijoId = req.params.id
+
+  try {
+    // Validar relación tutor-hijo
+    const tutorResult = await db.query(
+      `SELECT 1 FROM tutores_infante WHERE usuario_id = $1 AND infante_id = $2`,
+      [userId, hijoId]
+    )
+
+    if (tutorResult.rows.length === 0) {
+      res.status(404).json({ error: { code: "not_found", message: "Hijo no encontrado o no autorizado" } })
+      return
+    }
+
+    // 1. Obtener vacunas pendientes
+    const pendientesResult = await db.query(
+      `SELECT cv.id, vc.nombre, cv.fecha_programada as fecha_recomendada, cv.estado
+       FROM carnet_vacunacion cv
+       JOIN vacunas_catalogo vc ON vc.id = cv.vacuna_id
+       WHERE cv.infante_id = $1 AND cv.estado IN ('no_aplicada', 'pendiente_verificacion', 'rechazada')
+       ORDER BY cv.fecha_programada ASC`,
+      [hijoId]
+    )
+
+    const hoy = new Date()
+    hoy.setHours(0, 0, 0, 0)
+
+    const pendientes = pendientesResult.rows.map(row => {
+      let estadoUI: string = "pendiente"
+      if (row.estado === "rechazada") {
+        estadoUI = "rechazada"
+      } else if (row.estado === "pendiente_verificacion") {
+        estadoUI = "pendiente_verificacion"
+      } else if (row.estado === "no_aplicada") {
+        const fechaProg = new Date(row.fecha_recomendada)
+        fechaProg.setHours(0, 0, 0, 0)
+
+        if (fechaProg < hoy) {
+          estadoUI = "vencida"
+        } else if (fechaProg.getTime() - hoy.getTime() <= 15 * 24 * 60 * 60 * 1000) {
+          estadoUI = "proxima"
+        } else {
+          estadoUI = "pendiente"
+        }
+      }
+
+      return {
+        id: String(row.id),
+        nombre: row.nombre,
+        fecha_recomendada: row.fecha_recomendada,
+        estado: estadoUI,
+      }
+    })
+
+    // 2. Obtener vacunas aplicadas
+    const aplicadasResult = await db.query(
+      `SELECT cv.id, vc.nombre, cv.fecha_aplicada, cs.nombre AS tenant_nombre
+       FROM carnet_vacunacion cv
+       JOIN vacunas_catalogo vc ON vc.id = cv.vacuna_id
+       LEFT JOIN centros_salud cs ON cs.id = cv.centro_aplicacion_id
+       WHERE cv.infante_id = $1 AND cv.estado = 'aplicada'
+       ORDER BY cv.fecha_aplicada DESC`,
+      [hijoId]
+    )
+
+    const aplicadas = aplicadasResult.rows.map(row => ({
+      id: String(row.id),
+      nombre: row.nombre,
+      fecha_aplicacion: row.fecha_aplicada,
+      tenant_nombre: row.tenant_nombre ?? "Centro Desconocido",
+    }))
+
+    // 3. Obtener vacunas próximas (programadas a futuro no aplicadas)
+    const proximasResult = await db.query(
+      `SELECT cv.id, vc.nombre, cv.fecha_programada AS fecha_estimada
+       FROM carnet_vacunacion cv
+       JOIN vacunas_catalogo vc ON vc.id = cv.vacuna_id
+       WHERE cv.infante_id = $1 AND cv.estado = 'no_aplicada' AND cv.fecha_programada >= CURRENT_DATE
+       ORDER BY cv.fecha_programada ASC`,
+      [hijoId]
+    )
+
+    const proximas = proximasResult.rows.map(row => ({
+      id: String(row.id),
+      nombre: row.nombre,
+      fecha_estimada: row.fecha_estimada,
+    }))
+
+    res.json({
+      pendientes,
+      aplicadas,
+      proximas,
+    })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
+  }
+})

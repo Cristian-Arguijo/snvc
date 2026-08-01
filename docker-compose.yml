@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    container_name: bd_vacunacion
+    environment:
+      POSTGRES_DB: Sistema_Hospitalario
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: segura123
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./EsquemaBD.sql:/docker-entrypoint-initdb.d/EsquemaBD.sql
+      - ./insert_datos_prueba.sql:/docker-entrypoint-initdb.d/insert_datos_prueba.sql
