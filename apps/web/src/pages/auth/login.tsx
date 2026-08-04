@@ -23,7 +23,9 @@ export function LoginPage() {
   const onLoginSuccess = async (session: AuthSession) => {
     await setSession(session);
     toast.success("Sesión iniciada");
-    const defaultRedirect = session.user.rol === ROLES.PADRE_ENCARGADO ? "/hijos" : "/dashboard";
+    const defaultRedirect = session.user.rol === ROLES.PADRE_ENCARGADO ? "/hijos" 
+    : session.user.rol === ROLES.ADMINISTRADOR ? "/admin/dashboard" 
+    : "/dashboard";
     const from = (location.state as { from?: string } | null)?.from ?? defaultRedirect;
     navigate(from, { replace: true });
   };
@@ -39,9 +41,11 @@ export function LoginPage() {
           <QrScanner onCancel={handleBack} onUseId={() => switchTo("identidad")} />
         )}
         {activeMethod === "identidad" && (
-          <LoginIdForm onSuccess={onLoginSuccess} />
+          <LoginIdForm onSuccess={onLoginSuccess} onForgotPassword={() => navigate("/recuperar-password")} />
         )}
-        {activeMethod === "empleado" && <LoginCodeForm onSuccess={onLoginSuccess} />}
+        {activeMethod === "empleado" && (
+          <LoginCodeForm onSuccess={onLoginSuccess} onForgotPassword={() => navigate("/recuperar-password")} />
+        )}
       </LoginFormShell>
     );
   }

@@ -5,6 +5,7 @@ import { AuthGuard, GuestGuard, RoleGuard } from "./guards";
 import { LoginPage } from "@/pages/auth/login";
 import { RegisterPage } from "@/pages/auth/register";
 import { VerifyOtpPage } from "@/pages/auth/verify-otp";
+import { ForgotPasswordPage } from "@/pages/auth/forgot-password";
 import { DashboardPage } from "@/pages/personal/dashboard";
 import { VacunasPendientesPage } from "@/pages/personal/vacunas-pendientes";
 import { VacunaDetailPage } from "@/pages/personal/vacuna-detail";
@@ -51,6 +52,14 @@ const router = createBrowserRouter([
     element: (
       <GuestGuard>
         <VerifyOtpPage />
+      </GuestGuard>
+    ),
+  },
+  {
+    path: "/recuperar-password",
+    element: (
+      <GuestGuard>
+        <ForgotPasswordPage />
       </GuestGuard>
     ),
   },
