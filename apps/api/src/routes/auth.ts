@@ -57,6 +57,10 @@ authRouter.post("/login", async (req, res) => {
       return
     }
 
+    //Registro en la tabla sesion
+
+    
+
     // Obtener centros del usuario
     const centrosResult = await db.query(
       `SELECT cs.id, cs.nombre, cs.codigo, uc.activo
@@ -66,16 +70,64 @@ authRouter.post("/login", async (req, res) => {
       [user.id]
     )
 
-    const token = jwt.sign(
-      { userId: user.id, rol: user.rol },
-      process.env.JWT_SECRET!,
-      { expiresIn: "1h" }
+    
+    // Generar refresh token
+  const refreshToken = jwt.sign(
+    {
+      userId: user.id,
+      type: "refresh",
+    },
+    process.env.JWT_SECRET!,
+    {
+      expiresIn: "7d",
+    }
+  );
+
+  // Guardar hash del refresh token
+  const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
+
+  // Registrar sesión
+  const sessionResult = await db.query(
+    `
+    INSERT INTO sesiones
+    (
+        usuario_id,
+        token_hash,
+        ip_address,
+        user_agent,
+        expira_en
     )
-    const refreshToken = jwt.sign(
-      { userId: user.id, type: "refresh" },
-      process.env.JWT_SECRET!,
-      { expiresIn: "7d" }
+    VALUES
+    (
+        $1,
+        $2,
+        $3,
+        $4,
+        NOW() + INTERVAL '7 days'
     )
+    RETURNING id
+    `,
+    [
+      user.id,
+      refreshTokenHash,
+      req.ip,
+      req.headers["user-agent"] ?? "",
+    ]
+  );
+
+  // Access Token
+  const token = jwt.sign(
+    {
+      userId: user.id,
+      rol: user.rol,
+      sessionId: sessionResult.rows[0].id,
+    },
+    process.env.JWT_SECRET!,
+    {
+      expiresIn: "1h",
+    }
+  );
+
     res.cookie("sncv_refresh", refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -276,17 +328,57 @@ authRouter.post("/verify-otp", async (req, res) => {
     )
     const user = userResult.rows[0]
 
-    const token = jwt.sign(
-      { userId: user.id, rol: user.rol },
-      process.env.JWT_SECRET!,
-      { expiresIn: "1h" }
-    )
-
     const refreshToken = jwt.sign(
-      { userId: user.id, type: "refresh" },
+      {
+        userId: user.id,
+        type: "refresh",
+      },
       process.env.JWT_SECRET!,
-      { expiresIn: "7d" }
-    )
+      {
+        expiresIn: "7d",
+      }
+    );
+
+    const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
+
+    const sessionResult = await db.query(
+      `
+      INSERT INTO sesiones
+      (
+          usuario_id,
+          token_hash,
+          ip_address,
+          user_agent,
+          expira_en
+      )
+      VALUES
+      (
+          $1,
+          $2,
+          $3,
+          $4,
+          NOW() + INTERVAL '7 days'
+      )
+      RETURNING id
+      `,
+      [
+        user.id,
+        refreshTokenHash,
+        req.ip,
+        req.headers["user-agent"] ?? "",
+      ]
+    );
+    const token = jwt.sign(
+      {
+        userId: user.id,
+        rol: user.rol,
+        sessionId: sessionResult.rows[0].id,
+      },
+      process.env.JWT_SECRET!,
+      {
+        expiresIn: "1h",
+      }
+    );
 
     // Emitir cookie httpOnly
     res.cookie("sncv_refresh", refreshToken, {
@@ -340,9 +432,13 @@ authRouter.post("/refresh", async (req, res) => {
     }
 
     // Verificar el refresh token
-    let payload: { userId: string; type?: string }
+    let payload: {
+        userId: string;
+        sessionId: string;
+        type?: string;
+      }
     try {
-      payload = jwt.verify(refreshToken, process.env.JWT_SECRET!) as { userId: string; type?: string }
+      payload = jwt.verify(refreshToken, process.env.JWT_SECRET!) as { userId: string; sessionId: string; type?: string }
     } catch {
       res.status(401).json({
         error: { code: "invalid_refresh_token", message: "Sesión expirada" }
@@ -366,11 +462,16 @@ authRouter.post("/refresh", async (req, res) => {
 
     // Generar nuevo access token
     const newToken = jwt.sign(
-      { userId: user.id, rol: user.rol },
+      {
+        userId: user.id,
+        rol: user.rol,
+        sessionId: payload.sessionId,
+      },
       process.env.JWT_SECRET!,
-      { expiresIn: "1h" }
-    )
-
+      {
+        expiresIn: "1h",
+      }
+    );
     res.json({
       token: newToken,
       expiresAt: new Date(Date.now() + 3600_000).toISOString()

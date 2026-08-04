@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   formatFecha,
   type EstadoVacuna,
@@ -10,9 +9,6 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge, EstadoVacunaBadge } from "@/components/ui/badge";
 import { Skeleton, EmptyState, ErrorState } from "@/components/ui/feedback";
-import { Textarea } from "@/components/ui/textarea";
-import { Dialog } from "@/components/ui/dialog";
-import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -40,16 +36,19 @@ export function HijoDetailPage() {
   const params = useParams<{ id: string }>();
   const hijoId = typeof params.id === "string" ? params.id : "";
   const [tab, setTab] = useState<Tab>("vacunas");
-  const { data: hijos } = useHijos();
-  const { data, isLoading, isError, refetch } = useEsquemaHijo(hijoId);
+  const { data: hijos, isLoading: isLoadingHijos, isError: isErrorHijos, refetch: refetchHijos } = useHijos();
+  const { data, isLoading: isLoadingEsquema, isError: isErrorEsquema, refetch: refetchEsquema } = useEsquemaHijo(hijoId);
   const hijo = hijos?.find((h) => h.id === hijoId);
   const { user } = useAuth();
-  const toast = useToast();
+  const navigate = useNavigate();
 
-  const [delegarOpen, setDelegarOpen] = useState(false);
-  const delegarForm = useForm<{ motivo: string }>({
-    defaultValues: { motivo: "" },
-  });
+  const isLoading = isLoadingHijos || isLoadingEsquema;
+  const isError = isErrorHijos || isErrorEsquema;
+
+  const handleRetry = () => {
+    refetchHijos();
+    refetchEsquema();
+  };
 
   if (isLoading) {
     return (
@@ -62,7 +61,7 @@ export function HijoDetailPage() {
   }
 
   if (isError) {
-    return <ErrorState message="No pudimos cargar el esquema." onRetry={refetch} />;
+    return <ErrorState message="No pudimos cargar la información del hijo." onRetry={handleRetry} />;
   }
 
   if (!hijo) {
@@ -164,44 +163,11 @@ export function HijoDetailPage() {
               Genera un código QR de delegación temporal.
             </p>
           </div>
-          <Button onClick={() => setDelegarOpen(true)} size="md">
+          <Button onClick={() => navigate("/qr")} size="md">
             Generar QR de delegación
           </Button>
         </div>
       </Card>
-
-      <Dialog
-        open={delegarOpen}
-        onClose={() => setDelegarOpen(false)}
-        title="Generar QR de delegación"
-        description="El QR se enviará a tu correo y expirará en 24 horas."
-        size="md"
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setDelegarOpen(false)}>
-              Cancelar
-            </Button>
-            <Button
-              onClick={() => {
-                toast.success("QR generado y enviado a tu correo");
-                setDelegarOpen(false);
-                delegarForm.reset();
-              }}
-            >
-              Generar
-            </Button>
-          </>
-        }
-      >
-        <form onSubmit={delegarForm.handleSubmit(() => undefined)}>
-          <Textarea
-            label="Motivo de delegación (opcional)"
-            placeholder="Ej. Mi pareja llevará al niño a su control."
-            fullWidth
-            {...delegarForm.register("motivo")}
-          />
-        </form>
-      </Dialog>
 
       {user && (
         <p className="mt-6 text-[10px] font-mono text-neutral-500 text-center">

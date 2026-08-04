@@ -65,4 +65,4 @@ export function RoleGuard({ roles, children }: RoleGuardProps) {
 }
 
 // Para Fase A: el personal de salud es el único rol con rutas internas
-export const FASE_A_ROLES = [ROLES.PERSONAL_SALUD] as const;
+export const FASE_A_ROLES = [ROLES.PERSONAL_VALIDACION, ROLES.PERSONAL_SALUD] as const;

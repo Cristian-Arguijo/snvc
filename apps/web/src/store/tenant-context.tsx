@@ -2,6 +2,7 @@ import { createContext, useCallback, useEffect, useMemo, useState, type ReactNod
 import { useQuery } from "@tanstack/react-query";
 import { fetchCentros } from "@/api/tenants";
 import { useAuth } from "@/hooks/use-auth";
+import { setActiveCentroId } from "@/api/client";
 
 export interface ActiveTenant {
   id: string | number;
@@ -78,11 +79,17 @@ export function TenantProvider({ children }: TenantProviderProps) {
     }
   }, [availableTenants, activeTenantId]);
 
+
+
   const activeTenant = useMemo(
     () => availableTenants.find((t) => t.tenantId === activeTenantId) ?? null,
     [availableTenants, activeTenantId],
   );
 
+  useEffect(() => {
+  setActiveCentroId(activeTenant?.tenantId ?? null);
+  }, [activeTenant]);
+  
   const setActiveTenantById = useCallback((tenantId: string) => {
     setActiveTenantId(tenantId);
   }, []);

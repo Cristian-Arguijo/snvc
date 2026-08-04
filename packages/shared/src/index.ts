@@ -11,5 +11,6 @@ export * from "./types/admin";
 
 export * from "./schemas/auth";
 export * from "./schemas/vacunas";
+export * from "./schemas/delegaciones";
 
 export * from "./utils/format";

@@ -10,6 +10,7 @@ import { centrosRouter } from "./routes/centros"
 import { adminRouter } from "./routes/admin"
 import { vacunasRouter } from "./routes/vacunas"
 import cookieParser from "cookie-parser"
+import { vacunasRouter } from "./routes/vacunas"
 dotenv.config()
 
 const app = express()
@@ -27,6 +28,8 @@ app.use("/api/me", tenantsRouter)
 app.use("/api/padres", pacientesRouter)
 app.use("/api/centros", centrosRouter)
 app.use("/api/admin", adminRouter)
+app.use("/api/vacunas", vacunasRouter)
+
 app.use("/api/vacunas", vacunasRouter)
 
 // Health check — para verificar que el backend responde
