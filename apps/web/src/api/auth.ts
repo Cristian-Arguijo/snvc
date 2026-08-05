@@ -50,6 +50,7 @@ export async function registerRequest(
     numeroIdentidad: input.numeroIdentidad ?? "",
     nombres: input.nombres ?? "",
     apellidos: input.apellidos ?? "",
+    codigoArea: input.codigoArea,
     telefono: input.telefono ?? "",
     sexo: input.sexo,
     fechaNacimiento: input.fechaNacimiento,

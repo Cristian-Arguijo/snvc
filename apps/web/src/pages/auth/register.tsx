@@ -41,8 +41,81 @@ function useCentros() {
   });
 }
 
-function formatTelefono(value: string): string {
-  return value.replace(/\D/g, "").slice(0, 8)
+const CODIGOS_AREA = [
+  { value: "+504", label: "Honduras (+504)" },
+  { value: "+502", label: "Guatemala (+502)" },
+  { value: "+503", label: "El Salvador (+503)" },
+  { value: "+505", label: "Nicaragua (+505)" },
+  { value: "+52", label: "México (+52)" },
+  { value: "+1", label: "EE. UU./Canadá (+1)" },
+]
+
+function AreaCodeSelect({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (codigoArea: string) => void
+}) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <div className="relative w-full">
+      <label className="field-label">Código de área</label>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((open) => !open)}
+        className="h-10 w-full rounded-md border border-neutral-300 bg-white px-3 pr-9 text-left text-sm font-body text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
+      >
+        {value}
+        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-neutral-500" aria-hidden>
+          ▾
+        </span>
+      </button>
+      {isOpen && (
+        <ul
+          role="listbox"
+          className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-md border border-neutral-300 bg-white py-1 shadow-lg"
+        >
+          {CODIGOS_AREA.map((codigo) => (
+            <li key={codigo.value} role="option" aria-selected={codigo.value === value}>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(codigo.value)
+                  setIsOpen(false)
+                }}
+                className="w-full px-3 py-2 text-left text-sm font-body text-neutral-900 hover:bg-primary-50 focus-visible:bg-primary-50 focus-visible:outline-none"
+              >
+                {codigo.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function formatTelefono(value: string, codigoArea: string): string {
+  const digits = value.replace(/\D/g, "")
+
+  if (codigoArea === "+1") {
+    const number = digits.slice(0, 10)
+    if (number.length <= 3) return number ? `(${number}` : ""
+    if (number.length <= 6) return `(${number.slice(0, 3)}) ${number.slice(3)}`
+    return `(${number.slice(0, 3)}) ${number.slice(3, 6)}-${number.slice(6)}`
+  }
+
+  if (codigoArea === "+52") {
+    const number = digits.slice(0, 10)
+    return [number.slice(0, 3), number.slice(3, 6), number.slice(6)].filter(Boolean).join(" ")
+  }
+
+  const number = digits.slice(0, 8)
+  return number.length > 4 ? `${number.slice(0, 4)}-${number.slice(4)}` : number
 }
 
 type Step = 1 | 2 | 3;
@@ -234,6 +307,7 @@ function Step1({
       numeroIdentidad: initial.numeroIdentidad ?? "",
       nombres: initial.nombres ?? "",
       apellidos: initial.apellidos ?? "",
+      codigoArea: initial.codigoArea ?? "+504",
       telefono: initial.telefono ?? "",
       sexo: initial.sexo,
       fechaNacimiento: initial.fechaNacimiento ?? "",
@@ -250,13 +324,31 @@ function Step1({
         })} error={errors.numeroIdentidad?.message} />
       <Input label={t("register.labels.names", "Nombres")} {...register("nombres")} error={errors.nombres?.message} />
       <Input label={t("register.labels.lastnames", "Apellidos")} {...register("apellidos")} error={errors.apellidos?.message} />
-      <Input label={t("register.labels.phone", "Teléfono")} placeholder={t("register.labels.phone_placeholder", "9999-9999")} value={watch("telefono") ?? ""} {...register("telefono", {
-          onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-            const formatted = formatTelefono(e.target.value)
-            setValue("telefono", formatted, { shouldValidate: true })
-          },
-        })} error={errors.telefono?.message} />
-      <Select label={t("register.labels.sex", "Sexo")} /* placeholder={t("register.labels.sex_placeholder", "Selecciona")} */ value={watch("sexo")} onChange={(v) => {if (v !== "") {setValue("sexo", v as "M" | "F" | "O")}}} options={[{ value: "", label: t("register.labels.sex_placeholder", "Selecciona") },{ value: "M", label: t("register.labels.male", "Masculino") }, { value: "F", label: t("register.labels.female", "Femenino") }, { value: "O", label: t("register.labels.other", "Otro") }]} error={errors.sexo?.message} fullWidth />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <AreaCodeSelect
+          value={watch("codigoArea") ?? ""}
+          onChange={(codigoArea) => {
+            setValue("codigoArea", codigoArea as RegisterStep1Input["codigoArea"], { shouldValidate: true })
+            setValue("telefono", "", { shouldValidate: true })
+          }}
+        />
+        <input type="hidden" {...register("codigoArea")} />
+        <Input
+          label={t("register.labels.phone", "Teléfono")}
+          placeholder={watch("codigoArea") === "+1" ? "(999) 999-9999" : watch("codigoArea") === "+52" ? "999 999 9999" : t("register.labels.phone_placeholder", "9999-9999")}
+          value={watch("telefono") ?? ""}
+          className="sm:col-span-2"
+          {...register("telefono", {
+            onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+              const formatted = formatTelefono(e.target.value, watch("codigoArea") ?? "+504")
+              setValue("telefono", formatted, { shouldValidate: true })
+            },
+          })}
+          error={errors.telefono?.message}
+          fullWidth
+        />
+      </div>
+      <Select label={t("register.labels.sex", "Sexo")} value={watch("sexo")} onChange={(v) => {if (v !== "") {setValue("sexo", v as "M" | "F" | "O")}}} options={[{ value: "", label: t("register.labels.sex_placeholder", "Selecciona") },{ value: "M", label: t("register.labels.male", "Masculino") }, { value: "F", label: t("register.labels.female", "Femenino") }, { value: "O", label: t("register.labels.other", "Otro") }]} error={errors.sexo?.message} fullWidth />
       <Input label={t("register.labels.birthdate", "Fecha de nacimiento")} max={new Date().toISOString().split("T")[0]} type="date" {...register("fechaNacimiento")} error={errors.fechaNacimiento?.message} fullWidth />
       <div className="flex justify-end pt-2">
         <Button type="submit">{t("register.actions.continue", "Continuar →")}</Button>

@@ -1,6 +1,7 @@
 import { Router } from "express"
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
+import { registerStep1Schema } from "@sncv/shared"
 import { db } from "../db/client"
 
 export const authRouter = Router()
@@ -213,7 +214,7 @@ authRouter.get("/me", async (req, res) => {
 authRouter.post("/register", async (req, res) => {
   try {
     const {
-      numeroIdentidad, nombres, apellidos, telefono, password, rol, centroId,
+      numeroIdentidad, nombres, apellidos, codigoArea, telefono, password, rol, centroId,
       sexo, fechaNacimiento
     } = req.body
 
@@ -224,6 +225,27 @@ authRouter.post("/register", async (req, res) => {
       })
       return
     }
+
+    const datosPersonales = registerStep1Schema.safeParse({
+      numeroIdentidad,
+      nombres,
+      apellidos,
+      codigoArea,
+      telefono,
+      sexo,
+      fechaNacimiento,
+    })
+    if (!datosPersonales.success) {
+      res.status(400).json({
+        error: {
+          code: "invalid_registration_data",
+          message: datosPersonales.error.issues[0]?.message ?? "Datos de registro inválidos",
+        },
+      })
+      return
+    }
+
+    const telefonoCompleto = `${codigoArea} ${telefono}`
 
     // Verificar que el número de identidad no exista
     const existe = await db.query(
@@ -244,7 +266,7 @@ authRouter.post("/register", async (req, res) => {
                              telefono, rol, contrasena_hash, activo)
        VALUES ($1, $2, $3, $6, $7, $4, 'padre_encargado', $5, false)
        RETURNING id`,
-      [numeroIdentidad, nombres, apellidos, telefono, hash, sexo, fechaNacimiento]
+      [numeroIdentidad, nombres, apellidos, telefonoCompleto, hash, sexo, fechaNacimiento]
     )
 
     const userId = result.rows[0].id
@@ -259,11 +281,11 @@ authRouter.post("/register", async (req, res) => {
     )
 
     // En dev, loguear el código (en prod, enviar SMS)
-    console.log(`📱 OTP para ${telefono}: ${codigo}`)
+    console.log(`📱 OTP para ${telefonoCompleto}: ${codigo}`)
 
     res.status(201).json({
       userId,
-      otpSentTo: telefono
+      otpSentTo: telefonoCompleto
     })
   } catch (err) {
     console.error(err)
