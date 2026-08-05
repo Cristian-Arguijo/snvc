@@ -111,6 +111,7 @@ export const en = {
   layout: {
     sidebar: {
       personal_dashboard: "Dashboard",
+      personal_register_vaccine: "Register vaccine",
       personal_pending_vaccines: "Pending vaccines",
       personal_history: "History",
       personal_scan_delegation: "Scan delegation",

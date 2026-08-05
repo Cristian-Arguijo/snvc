@@ -4,26 +4,27 @@ import { cn } from "@/lib/cn";
 import { useAuth } from "@/hooks/use-auth";
 import { useTranslation } from "@/i18n/i18n";
 import { Logo } from "@/components/ui/logo";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 interface NavItem {
   to: string;
   labelKey: string;
-  icon: "chart" | "globe" | "cog" | "id";
+  icon: IconName;
   roles: Rol[];
   badge?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/dashboard", labelKey: "layout.sidebar.personal_dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/vacunas", labelKey: "layout.sidebar.personal_pending_vaccines", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/historial", labelKey: "layout.sidebar.personal_history", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/delegaciones", labelKey: "layout.sidebar.personal_scan_delegation", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/admin/dashboard", labelKey: "layout.sidebar.admin_dashboard", icon: "chart", roles: [ROLES.ADMINISTRADOR] },
-  { to: "/admin/personal", labelKey: "layout.sidebar.admin_staff", icon: "id", roles: [ROLES.ADMINISTRADOR] },
+  { to: "/dashboard", labelKey: "layout.sidebar.personal_dashboard", icon: "dashboard", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/vacunas/registrar", labelKey: "layout.sidebar.personal_register_vaccine", icon: "syringe", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/vacunas", labelKey: "layout.sidebar.personal_pending_vaccines", icon: "clock", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/historial", labelKey: "layout.sidebar.personal_history", icon: "history", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/delegaciones", labelKey: "layout.sidebar.personal_scan_delegation", icon: "qr", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/admin/dashboard", labelKey: "layout.sidebar.admin_dashboard", icon: "dashboard", roles: [ROLES.ADMINISTRADOR] },
+  { to: "/admin/personal", labelKey: "layout.sidebar.admin_staff", icon: "users", roles: [ROLES.ADMINISTRADOR] },
   { to: "/perfil", labelKey: "layout.sidebar.profile", icon: "id", roles: [ROLES.PADRE_ENCARGADO] },
-  { to: "/hijos", labelKey: "layout.sidebar.parent_children", icon: "id", roles: [ROLES.PADRE_ENCARGADO] },
-  { to: "/qr", labelKey: "layout.sidebar.parent_qr_delegation", icon: "cog", roles: [ROLES.PADRE_ENCARGADO] },
+  { to: "/hijos", labelKey: "layout.sidebar.parent_children", icon: "baby", roles: [ROLES.PADRE_ENCARGADO] },
+  { to: "/qr", labelKey: "layout.sidebar.parent_qr_delegation", icon: "qr", roles: [ROLES.PADRE_ENCARGADO] },
 ];
 
 interface SidebarProps {

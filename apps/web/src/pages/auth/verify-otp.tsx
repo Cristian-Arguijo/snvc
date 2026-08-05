@@ -15,6 +15,9 @@ import { useTranslation } from "@/i18n/i18n";
 
 const OTP_LENGTH = 6;
 
+// Pantalla de verificacion del codigo de 6 digitos que llega tras
+// registrarse. Cada digito tiene su propio input para que se sienta
+// como los codigos SMS que la gente ya conoce.
 export function VerifyOtpPage() {
   const { setSession } = useAuth();
   const navigate = useNavigate();
@@ -46,6 +49,8 @@ export function VerifyOtpPage() {
     inputsRef.current[0]?.focus();
   }, []);
 
+  // Apenas se completan los 6 digitos, se manda el formulario solo
+  // (el usuario no tiene que apretar un boton aparte)
   useEffect(() => {
     if (code.length === OTP_LENGTH) {
       handleSubmit((values) => mutation.mutate(values))();
@@ -67,6 +72,7 @@ export function VerifyOtpPage() {
     },
   });
 
+  // Reemplaza un digito puntual dentro del codigo sin tocar los demas
   const setCharAt = (index: number, value: string) => {
     const chars = (code.padEnd(OTP_LENGTH, " ")).split("");
     chars[index] = value || " ";
@@ -99,6 +105,8 @@ export function VerifyOtpPage() {
     }
   };
 
+  // Permite pegar el codigo completo (copiado del SMS o del correo)
+  // en un solo paso, en vez de escribir digito por digito
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
     const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, OTP_LENGTH);

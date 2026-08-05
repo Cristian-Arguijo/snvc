@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { useTranslation } from "@/i18n/i18n";
 
+// Se muestra cuando la ruta no existe (error 404 del router)
 export function NotFoundPage() {
   const { t } = useTranslation();
 

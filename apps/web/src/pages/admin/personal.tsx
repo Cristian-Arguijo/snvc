@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
-import { usePersonal, useDesactivarPersonal } from "@/hooks/use-admin";
+import { usePersonal, useDesactivarPersonal, useActivarPersonal } from "@/hooks/use-admin";
 import { useToast } from "@/components/ui/toast";
 import { useTranslation } from "@/i18n/i18n";
 import { Card } from "@/components/ui/card";
@@ -11,19 +11,34 @@ import { Dialog } from "@/components/ui/dialog";
 import { formatFecha } from "@sncv/shared";
 import { getApiErrorMessage } from "@/api/client";
 
+// Lista de personal de salud del administrador, con filtro por
+// estado (activo/inactivo) y busqueda por nombre, DNI o codigo.
 export function AdminPersonalPage() {
   const { t } = useTranslation();
   const toast = useToast();
   const [activoFilter, setActivoFilter] = useState<"" | "true" | "false">("");
+  // target guarda a quien se va a desactivar mientras se confirma en el dialog
   const [target, setTarget] = useState<{ id: string; nombre: string } | null>(null);
   const [search, setSearch] = useState("")
   const trimmedSearch = search.trim()
 
+  // La busqueda solo se manda a la API si tiene al menos 2 caracteres,
+  // para no pegarle a la base de datos con cada tecla
   const { data, isLoading, isError, refetch } = usePersonal({
     ...(activoFilter ? { activo: activoFilter === "true" } : {}),
     ...(trimmedSearch.length >= 2 ? { q: trimmedSearch } : {}),
   });
   const desactivar = useDesactivarPersonal();
+  const activar = useActivarPersonal();
+
+  // Reactiva de una vez, sin dialog de confirmacion (a diferencia de
+  // desactivar, esto no le quita acceso a nadie asi que es de bajo riesgo)
+  const onActivar = (p: { id: string; nombres: string; apellidos: string }) => {
+    activar.mutate(p.id, {
+      onSuccess: () => toast.success(`${p.nombres} ${p.apellidos} reactivado`),
+      onError: (err) => toast.error(getApiErrorMessage(err, "No se pudo reactivar")),
+    });
+  };
 
   const items = data ?? [];
 
@@ -152,7 +167,7 @@ export function AdminPersonalPage() {
                       {p.creadoEn ? formatFecha(p.creadoEn) : "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      {p.activo && (
+                      {p.activo ? (
                         <button
                           type="button"
                           onClick={() =>
@@ -161,6 +176,15 @@ export function AdminPersonalPage() {
                           className="text-sm font-body font-medium text-danger-600 hover:text-danger-700 hover:underline"
                         >
                           Desactivar
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onActivar(p)}
+                          disabled={activar.isPending}
+                          className="text-sm font-body font-medium text-secondary-600 hover:text-secondary-700 hover:underline disabled:opacity-50"
+                        >
+                          Activar
                         </button>
                       )}
                     </td>

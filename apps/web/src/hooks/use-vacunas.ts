@@ -6,6 +6,8 @@ import type {
   RechazarVacunaInput,
   HistorialFilter,
   VacunasPaginadas,
+  VerificarEmpleadoInput,
+  RegistrarVacunaAplicadaInput,
 } from "@sncv/shared";
 import {
   fetchHistorial,
@@ -13,6 +15,10 @@ import {
   fetchVacunas,
   rechazarVacunaRequest,
   verificarVacunaRequest,
+  verificarEmpleadoRequest,
+  buscarInfanteRequest,
+  fetchInfantePendientes,
+  registrarVacunaAplicadaRequest,
 } from "@/api/vacunas";
 import { useTenant } from "@/hooks/use-tenant";
 
@@ -100,6 +106,40 @@ export function useVerificarVacuna() {
             ? { ...prev, items: prev.items.filter((v) => v.id !== vacuna.id), total: Math.max(0, prev.total - 1) }
             : prev,
       );
+    },
+  });
+}
+
+export function useVerificarEmpleado() {
+  return useMutation({
+    mutationFn: (input: VerificarEmpleadoInput) => verificarEmpleadoRequest(input),
+  });
+}
+
+export function useBuscarInfante(query: string) {
+  const { activeTenant } = useTenant();
+  return useQuery({
+    queryKey: [...vacunasKeys.all, "buscar-infante", activeTenant?.id ? String(activeTenant.id) : null, query],
+    queryFn: () => buscarInfanteRequest(query),
+    enabled: Boolean(activeTenant) && query.trim().length >= 2,
+  });
+}
+
+export function useInfantePendientes(infanteId: string | null) {
+  const { activeTenant } = useTenant();
+  return useQuery({
+    queryKey: [...vacunasKeys.all, "infante-pendientes", activeTenant?.id ? String(activeTenant.id) : null, infanteId],
+    queryFn: () => fetchInfantePendientes(infanteId!),
+    enabled: Boolean(activeTenant) && Boolean(infanteId),
+  });
+}
+
+export function useRegistrarVacuna() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: RegistrarVacunaAplicadaInput) => registrarVacunaAplicadaRequest(input),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: vacunasKeys.all });
     },
   });
 }

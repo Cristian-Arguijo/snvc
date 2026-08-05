@@ -17,6 +17,8 @@ interface QrResult {
   hijoId: string;
 }
 
+// Genera un codigo QR temporal para autorizar a otra persona a
+// llevar al hijo al centro de salud (valido 24 horas o hasta que se use).
 export function QrPage() {
   const { t } = useTranslation();
   const { data: hijos, isLoading: hijosLoading, isError: hijosError, refetch: refetchHijos } = useHijos();
@@ -27,6 +29,7 @@ export function QrPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
 
+  // Cada vez que llega un QR nuevo, lo dibuja en el canvas
   useEffect(() => {
     if (!qr || !canvasRef.current) return;
     QRCode.toCanvas(canvasRef.current, qr.qrPayload, {

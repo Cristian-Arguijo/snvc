@@ -27,6 +27,9 @@ function isTipoVacuna(v: string): v is TipoVacuna {
   return (TIPOS_VACUNA as readonly string[]).includes(v);
 }
 
+// Bandeja de vacunas que el personal registro y todavia esperan
+// verificacion. Se puede filtrar por tipo de vacuna y buscar por
+// paciente, identidad, lote o nombre de la vacuna.
 export function VacunasPendientesPage() {
   const { t } = useTranslation();
   const { activeTenant } = useTenant();
@@ -48,6 +51,8 @@ export function VacunasPendientesPage() {
 
   const { data, isLoading, isError, refetch } = useVacunas(filter);
 
+  // Filtro de texto en el cliente (el filtro por tipo de vacuna ya
+  // viene aplicado desde la API, este solo busca dentro de esa pagina)
   const filteredItems = useMemo(() => {
     if (!data?.items) return [];
     if (!debouncedSearch) return data.items;
@@ -80,7 +85,7 @@ export function VacunasPendientesPage() {
         )}
         actions={
           <div className="flex items-center gap-2 px-3 h-9 rounded-md border border-neutral-300 bg-white">
-            <Icon name="id" size={18} />
+            <Icon name="clock" size={18} />
             <span className="text-sm font-body text-neutral-700">{t("personal.pendingVaccines.title", "Vacunas pendientes")}</span>
           </div>
         }

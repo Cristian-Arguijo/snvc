@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { useTranslation } from "@/i18n/i18n";
 
+// Se muestra cuando el usuario esta logueado pero su rol no tiene
+// permiso para ver la pagina que intento abrir (ver RoleGuard)
 export function UnauthorizedPage() {
   const { t } = useTranslation();
 

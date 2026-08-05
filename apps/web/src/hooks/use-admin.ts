@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { CrearPersonalInput, PersonalItem } from "@sncv/shared"
-import { crearPersonal, desactivarPersonal, fetchPersonal } from "@/api/admin"
+import { activarPersonal, crearPersonal, desactivarPersonal, fetchPersonal } from "@/api/admin"
 
 const MIN_QUERY_LENGTH = 2
 
@@ -37,6 +37,16 @@ export function useDesactivarPersonal() {
   const qc = useQueryClient()
   return useMutation<PersonalItem, unknown, string>({
     mutationFn: (id) => desactivarPersonal(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: personalKeys.all })
+    },
+  })
+}
+
+export function useActivarPersonal() {
+  const qc = useQueryClient()
+  return useMutation<PersonalItem, unknown, string>({
+    mutationFn: (id) => activarPersonal(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: personalKeys.all })
     },

@@ -16,7 +16,11 @@ import { Select } from "@/components/ui/select";
 import { Logo } from "@/components/ui/logo";
 import { useTranslation } from "@/i18n/i18n";
 
+// Tipo de cuenta que esta recuperando la contrasena (cambia que
+// datos se piden para identificarla)
 type Tipo = "identidad" | "empleado";
+// solicitar: pide el codigo de recuperacion
+// canjear: usa ese codigo para poner una contrasena nueva
 type Step = "solicitar" | "canjear";
 
 interface Centro {
@@ -42,6 +46,9 @@ function formatCodigoEmpleado(value: string): string {
   return numbers.length > 0 ? `${letters}-${numbers}` : letters;
 }
 
+// Recuperacion de contrasena en 2 pasos: primero se pide un codigo
+// de un solo uso y despues se usa ese codigo para definir la
+// contrasena nueva.
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -80,6 +87,7 @@ export function ForgotPasswordPage() {
     onError: (err) => toast.error(getApiErrorMessage(err, t("forgotPassword.update_error", "No se pudo actualizar la contraseña"))),
   });
 
+  // Paso 1: pide el codigo de recuperacion segun el tipo de cuenta elegido
   const onSubmitStep1 = (e: React.FormEvent) => {
     e.preventDefault();
     setStep1Error(null);
@@ -97,6 +105,7 @@ export function ForgotPasswordPage() {
     solicitarMutation.mutate(parsed.data);
   };
 
+  // Paso 2: valida el codigo recibido y actualiza la contrasena
   const onSubmitStep2 = (e: React.FormEvent) => {
     e.preventDefault();
     setStep2Errors({});

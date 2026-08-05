@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton, EmptyState, ErrorState } from "@/components/ui/feedback";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 
+// Agenda completa de vacunas proximas de un hijo, ordenadas por
+// fecha mas cercana primero.
 export function AgendaPage() {
   const params = useParams<{ id: string }>();
   const hijoId = typeof params.id === "string" ? params.id : "";
@@ -95,6 +97,7 @@ export function AgendaPage() {
   );
 }
 
+// Muestra un color distinto segun que tan cerca (o vencida) esta la fecha
 function EstadoPorDias({ dias }: { dias: number }) {
   const { t } = useTranslation();
 

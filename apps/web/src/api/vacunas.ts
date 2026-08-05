@@ -6,6 +6,11 @@ import type {
   RechazarVacunaInput,
   HistorialFilter,
   VacunasFilter,
+  VerificarEmpleadoInput,
+  EmpleadoVerificado,
+  InfanteBusqueda,
+  VacunaPendienteInfante,
+  RegistrarVacunaAplicadaInput,
 } from "@sncv/shared";
 
 function toQueryParams<T extends Record<string, unknown>>(obj: T): string {
@@ -41,5 +46,29 @@ export async function verificarVacunaRequest(id: string, input: VerificarVacunaI
 
 export async function rechazarVacunaRequest(id: string, input: RechazarVacunaInput): Promise<Vacuna> {
   const { data } = await apiClient.post<Vacuna>(`/vacunas/${id}/rechazar`, input);
+  return data;
+}
+
+export async function verificarEmpleadoRequest(input: VerificarEmpleadoInput): Promise<EmpleadoVerificado> {
+  const { data } = await apiClient.post<EmpleadoVerificado>("/vacunas/verificar-empleado", input);
+  return data;
+}
+
+export async function buscarInfanteRequest(q: string): Promise<InfanteBusqueda[]> {
+  const { data } = await apiClient.get<{ items: InfanteBusqueda[] }>(
+    `/vacunas/buscar-infante?q=${encodeURIComponent(q)}`,
+  );
+  return data.items;
+}
+
+export async function fetchInfantePendientes(infanteId: string): Promise<VacunaPendienteInfante[]> {
+  const { data } = await apiClient.get<{ items: VacunaPendienteInfante[] }>(
+    `/vacunas/infante/${infanteId}/pendientes`,
+  );
+  return data.items;
+}
+
+export async function registrarVacunaAplicadaRequest(input: RegistrarVacunaAplicadaInput): Promise<Vacuna> {
+  const { data } = await apiClient.post<Vacuna>("/vacunas/registrar", input);
   return data;
 }

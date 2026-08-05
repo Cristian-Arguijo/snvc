@@ -33,6 +33,25 @@ export const rechazarVacunaSchema = z.object({
 
 export type RechazarVacunaInput = z.infer<typeof rechazarVacunaSchema>;
 
+export const verificarEmpleadoSchema = z.object({
+  codigoEmpleado: z.string().trim().min(1, "Ingresa tu código de empleado").max(20),
+});
+
+export type VerificarEmpleadoInput = z.infer<typeof verificarEmpleadoSchema>;
+
+export const registrarVacunaAplicadaSchema = z.object({
+  codigoEmpleado: z.string().trim().min(1, "Ingresa tu código de empleado").max(20),
+  carnetId: z.coerce.number().int().positive("Selecciona una vacuna"),
+  lote: z.string().trim().min(1, "Ingresa el número de lote").max(50),
+  fechaAplicacion: z
+    .string()
+    .min(1, "Ingresa la fecha de aplicación")
+    .refine((v) => !Number.isNaN(new Date(v).getTime()), "Fecha inválida")
+    .refine((v) => new Date(v).getTime() <= Date.now(), "La fecha no puede ser futura"),
+});
+
+export type RegistrarVacunaAplicadaInput = z.infer<typeof registrarVacunaAplicadaSchema>;
+
 export const historialFilterSchema = z.object({
   desde: z.string().optional(),
   hasta: z.string().optional(),
