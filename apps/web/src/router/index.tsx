@@ -22,7 +22,7 @@ import { AdminPersonalPage } from "@/pages/admin/personal";
 import { AdminCrearPersonalPage } from "@/pages/admin/crear-personal";
 import { useAuth } from "@/hooks/use-auth";
 
-const PERSONAL_ROLES = [ROLES.PERSONAL_SALUD] as const;
+const PERSONAL_ROLES = [ROLES.PERSONAL_VALIDACION] as const;
 const ADMIN_ROLES = [ROLES.ADMINISTRADOR] as const;
 const PADRE_ROLES = [ROLES.PADRE_ENCARGADO] as const;
 
@@ -190,7 +190,7 @@ function RootRedirect() {
   if (user.rol === ROLES.PADRE_ENCARGADO) {
     return <Navigate to="/hijos" replace />;
   }
-  if (user.rol === ROLES.PERSONAL_SALUD) {
+  if (user.rol === ROLES.PERSONAL_VALIDACION) {
     return <Navigate to="/dashboard" replace />;
   }
   if (user.rol === ROLES.ADMINISTRADOR) {

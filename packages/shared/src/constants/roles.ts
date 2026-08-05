@@ -1,6 +1,7 @@
 export const ROLES = {
   ADMINISTRADOR: "administrador",
   PERSONAL_SALUD: "personal_salud",
+  PERSONAL_VALIDACION: "personal_validacion",
   PADRE_ENCARGADO: "padre_encargado",
   PADRE: "padre_encargado",
   ADMIN_CENTRO: "administrador",
@@ -11,6 +12,7 @@ export type Rol = (typeof ROLES)[keyof typeof ROLES];
 export const ROLES_LABELS: Record<Rol, string> = {
   administrador: "Administrador",
   personal_salud: "Personal de salud",
+  personal_validacion:"Personal de validacion",
   padre_encargado: "Padre / Encargado",
 };
 
