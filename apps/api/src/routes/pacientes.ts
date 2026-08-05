@@ -272,6 +272,7 @@ pacientesRouter.post("/me/delegacion", async (req, res) => {
       return
     }
 
+    //Creacion del token de QR de delegación
     const token = randomBytes(32).toString("base64url")
     const tokenHash = createHash("sha256").update(token).digest("hex")
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000)

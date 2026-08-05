@@ -2,12 +2,12 @@
 -- PostgreSQL database dump
 --
 
-\restrict eQTto6NQigG4PB1lXNN7hAWd4tJhcsjgodp4AsIXeNbEnzDPvG57bIIp3cDn6Jv
+\restrict 8Cc7q4e3Vanqp60yNODA8DPTKvL9TnYAlXwCLV8TicdOXAtOdaozPN0vef7WGIi
 
 -- Dumped from database version 18.4
 -- Dumped by pg_dump version 18.4
 
--- Started on 2026-07-10 11:11:44
+-- Started on 2026-07-31 18:33:15
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -30,7 +30,7 @@ CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public;
 
 
 --
--- TOC entry 6243 (class 0 OID 0)
+-- TOC entry 6215 (class 0 OID 0)
 -- Dependencies: 3
 -- Name: EXTENSION postgis; Type: COMMENT; Schema: -; Owner: 
 --
@@ -47,7 +47,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public;
 
 
 --
--- TOC entry 6244 (class 0 OID 0)
+-- TOC entry 6216 (class 0 OID 0)
 -- Dependencies: 2
 -- Name: EXTENSION "uuid-ossp"; Type: COMMENT; Schema: -; Owner: 
 --
@@ -168,7 +168,8 @@ CREATE TABLE public.carnet_vacunacion (
     motivo_rechazo text,
     municipio_aplicacion_id integer,
     observaciones text,
-    centro_aplicacion_id integer
+    centro_aplicacion_id integer,
+    actualizado_en timestamp with time zone DEFAULT now()
 );
 
 
@@ -190,7 +191,7 @@ CREATE SEQUENCE public.carnet_vacunacion_id_seq
 ALTER SEQUENCE public.carnet_vacunacion_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6245 (class 0 OID 0)
+-- TOC entry 6217 (class 0 OID 0)
 -- Dependencies: 245
 -- Name: carnet_vacunacion_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -235,7 +236,7 @@ CREATE SEQUENCE public.centros_salud_id_seq
 ALTER SEQUENCE public.centros_salud_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6246 (class 0 OID 0)
+-- TOC entry 6218 (class 0 OID 0)
 -- Dependencies: 251
 -- Name: centros_salud_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -270,6 +271,7 @@ CREATE TABLE public.infantes (
     fecha_nacimiento date NOT NULL,
     municipio_id integer,
     activo boolean DEFAULT true NOT NULL,
+    actualizado_en timestamp with time zone DEFAULT now(),
     CONSTRAINT infantes_sexo_check CHECK ((sexo = ANY (ARRAY['M'::bpchar, 'F'::bpchar, 'O'::bpchar])))
 );
 
@@ -368,7 +370,7 @@ CREATE SEQUENCE public.departamentos_id_seq
 ALTER SEQUENCE public.departamentos_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6247 (class 0 OID 0)
+-- TOC entry 6219 (class 0 OID 0)
 -- Dependencies: 226
 -- Name: departamentos_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -407,7 +409,7 @@ CREATE SEQUENCE public.idiomas_id_seq
 ALTER SEQUENCE public.idiomas_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6248 (class 0 OID 0)
+-- TOC entry 6220 (class 0 OID 0)
 -- Dependencies: 232
 -- Name: idiomas_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -453,7 +455,7 @@ CREATE SEQUENCE public.infantes_centros_id_seq
 ALTER SEQUENCE public.infantes_centros_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6249 (class 0 OID 0)
+-- TOC entry 6221 (class 0 OID 0)
 -- Dependencies: 253
 -- Name: infantes_centros_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -492,7 +494,7 @@ CREATE SEQUENCE public.intentos_login_id_seq
 ALTER SEQUENCE public.intentos_login_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6250 (class 0 OID 0)
+-- TOC entry 6222 (class 0 OID 0)
 -- Dependencies: 238
 -- Name: intentos_login_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -517,7 +519,7 @@ CREATE SEQUENCE public.municipios_id_seq
 ALTER SEQUENCE public.municipios_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6251 (class 0 OID 0)
+-- TOC entry 6223 (class 0 OID 0)
 -- Dependencies: 228
 -- Name: municipios_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -564,7 +566,7 @@ CREATE SEQUENCE public.notificaciones_id_seq
 ALTER SEQUENCE public.notificaciones_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6252 (class 0 OID 0)
+-- TOC entry 6224 (class 0 OID 0)
 -- Dependencies: 247
 -- Name: notificaciones_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -606,7 +608,7 @@ CREATE SEQUENCE public.otp_sms_id_seq
 ALTER SEQUENCE public.otp_sms_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6253 (class 0 OID 0)
+-- TOC entry 6225 (class 0 OID 0)
 -- Dependencies: 236
 -- Name: otp_sms_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -695,7 +697,7 @@ CREATE SEQUENCE public.tutores_infante_id_seq
 ALTER SEQUENCE public.tutores_infante_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6254 (class 0 OID 0)
+-- TOC entry 6226 (class 0 OID 0)
 -- Dependencies: 242
 -- Name: tutores_infante_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -722,6 +724,7 @@ CREATE TABLE public.usuarios (
     idioma_id integer,
     contrasena_hash character varying(255) NOT NULL,
     activo boolean DEFAULT true NOT NULL,
+    actualizado_en timestamp with time zone DEFAULT now(),
     CONSTRAINT usuarios_sexo_check CHECK ((sexo = ANY (ARRAY['M'::bpchar, 'F'::bpchar, 'O'::bpchar])))
 );
 
@@ -761,7 +764,7 @@ CREATE SEQUENCE public.usuarios_centros_id_seq
 ALTER SEQUENCE public.usuarios_centros_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6255 (class 0 OID 0)
+-- TOC entry 6227 (class 0 OID 0)
 -- Dependencies: 255
 -- Name: usuarios_centros_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -786,7 +789,7 @@ CREATE SEQUENCE public.vacunas_catalogo_id_seq
 ALTER SEQUENCE public.vacunas_catalogo_id_seq OWNER TO postgres;
 
 --
--- TOC entry 6256 (class 0 OID 0)
+-- TOC entry 6228 (class 0 OID 0)
 -- Dependencies: 230
 -- Name: vacunas_catalogo_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
 --
@@ -795,7 +798,7 @@ ALTER SEQUENCE public.vacunas_catalogo_id_seq OWNED BY public.vacunas_catalogo.i
 
 
 --
--- TOC entry 5902 (class 2604 OID 17785)
+-- TOC entry 5904 (class 2604 OID 17785)
 -- Name: carnet_vacunacion id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -803,7 +806,7 @@ ALTER TABLE ONLY public.carnet_vacunacion ALTER COLUMN id SET DEFAULT nextval('p
 
 
 --
--- TOC entry 5911 (class 2604 OID 17983)
+-- TOC entry 5914 (class 2604 OID 17983)
 -- Name: centros_salud id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -827,7 +830,7 @@ ALTER TABLE ONLY public.idiomas ALTER COLUMN id SET DEFAULT nextval('public.idio
 
 
 --
--- TOC entry 5914 (class 2604 OID 18013)
+-- TOC entry 5917 (class 2604 OID 18013)
 -- Name: infantes_centros id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -835,7 +838,7 @@ ALTER TABLE ONLY public.infantes_centros ALTER COLUMN id SET DEFAULT nextval('pu
 
 
 --
--- TOC entry 5894 (class 2604 OID 17657)
+-- TOC entry 5895 (class 2604 OID 17657)
 -- Name: intentos_login id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -851,7 +854,7 @@ ALTER TABLE ONLY public.municipios ALTER COLUMN id SET DEFAULT nextval('public.m
 
 
 --
--- TOC entry 5905 (class 2604 OID 17845)
+-- TOC entry 5908 (class 2604 OID 17845)
 -- Name: notificaciones id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -859,7 +862,7 @@ ALTER TABLE ONLY public.notificaciones ALTER COLUMN id SET DEFAULT nextval('publ
 
 
 --
--- TOC entry 5890 (class 2604 OID 17633)
+-- TOC entry 5891 (class 2604 OID 17633)
 -- Name: otp_sms id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -867,7 +870,7 @@ ALTER TABLE ONLY public.otp_sms ALTER COLUMN id SET DEFAULT nextval('public.otp_
 
 
 --
--- TOC entry 5899 (class 2604 OID 17720)
+-- TOC entry 5901 (class 2604 OID 17720)
 -- Name: tutores_infante id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -875,7 +878,7 @@ ALTER TABLE ONLY public.tutores_infante ALTER COLUMN id SET DEFAULT nextval('pub
 
 
 --
--- TOC entry 5917 (class 2604 OID 18054)
+-- TOC entry 5920 (class 2604 OID 18054)
 -- Name: usuarios_centros id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -891,320 +894,7 @@ ALTER TABLE ONLY public.vacunas_catalogo ALTER COLUMN id SET DEFAULT nextval('pu
 
 
 --
--- TOC entry 6227 (class 0 OID 17782)
--- Dependencies: 246
--- Data for Name: carnet_vacunacion; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.carnet_vacunacion (id, infante_id, vacuna_id, numero_dosis, estado, fecha_programada, fecha_aplicada, fecha_proxima_dosis, registrado_por, validado_por, fecha_validacion, motivo_rechazo, municipio_aplicacion_id, observaciones, centro_aplicacion_id) FROM stdin;
-\.
-
-
---
--- TOC entry 6233 (class 0 OID 17980)
--- Dependencies: 252
--- Data for Name: centros_salud; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.centros_salud (id, nombre, codigo, tipo, direccion, telefono, municipio_id, activo, creado_en) FROM stdin;
-\.
-
-
---
--- TOC entry 6225 (class 0 OID 17742)
--- Dependencies: 244
--- Data for Name: delegaciones_qr; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.delegaciones_qr (id, tutor_id, infante_id, qr_token_hash, expira_en, usado) FROM stdin;
-\.
-
-
---
--- TOC entry 6208 (class 0 OID 17493)
--- Dependencies: 227
--- Data for Name: departamentos; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.departamentos (id, nombre) FROM stdin;
-\.
-
-
---
--- TOC entry 6214 (class 0 OID 17544)
--- Dependencies: 233
--- Data for Name: idiomas; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.idiomas (id, codigo, nombre) FROM stdin;
-1	es        	Español
-2	miq       	Miskito
-3	cab       	Garífuna
-\.
-
-
---
--- TOC entry 6222 (class 0 OID 17689)
--- Dependencies: 241
--- Data for Name: infantes; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.infantes (id, numero_identidad, nombres, apellidos, sexo, fecha_nacimiento, municipio_id, activo) FROM stdin;
-\.
-
-
---
--- TOC entry 6235 (class 0 OID 18010)
--- Dependencies: 254
--- Data for Name: infantes_centros; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.infantes_centros (id, infante_id, centro_salud_id, estado, solicitado_por, solicitado_en, respondido_por, respondido_en, nota_respuesta) FROM stdin;
-\.
-
-
---
--- TOC entry 6220 (class 0 OID 17654)
--- Dependencies: 239
--- Data for Name: intentos_login; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.intentos_login (id, numero_identidad, ip_address, exitoso) FROM stdin;
-\.
-
-
---
--- TOC entry 6210 (class 0 OID 17504)
--- Dependencies: 229
--- Data for Name: municipios; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.municipios (id, nombre, departamento_id) FROM stdin;
-\.
-
-
---
--- TOC entry 6229 (class 0 OID 17842)
--- Dependencies: 248
--- Data for Name: notificaciones; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.notificaciones (id, usuario_id, infante_id, vacuna_id, canal, mensaje, estado, programada_para, enviada_en, tipo, infante_centro_id) FROM stdin;
-\.
-
-
---
--- TOC entry 6218 (class 0 OID 17630)
--- Dependencies: 237
--- Data for Name: otp_sms; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.otp_sms (id, usuario_id, codigo_hash, expira_en, usado, intentos, max_intentos) FROM stdin;
-\.
-
-
---
--- TOC entry 6216 (class 0 OID 17606)
--- Dependencies: 235
--- Data for Name: personal_salud; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.personal_salud (usuario_id, codigo_empleado, municipio_id, activo, centro_salud_id) FROM stdin;
-\.
-
-
---
--- TOC entry 6230 (class 0 OID 17881)
--- Dependencies: 249
--- Data for Name: registros_offline; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.registros_offline (id, personal_salud_id, payload, estado_sync, intentos_sync, error_detalle, sincronizado_en) FROM stdin;
-\.
-
-
---
--- TOC entry 6221 (class 0 OID 17668)
--- Dependencies: 240
--- Data for Name: sesiones; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.sesiones (id, usuario_id, token_hash, ip_address, user_agent, expira_en) FROM stdin;
-\.
-
-
---
--- TOC entry 5878 (class 0 OID 16729)
--- Dependencies: 222
--- Data for Name: spatial_ref_sys; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.spatial_ref_sys (srid, auth_name, auth_srid, srtext, proj4text) FROM stdin;
-\.
-
-
---
--- TOC entry 6224 (class 0 OID 17717)
--- Dependencies: 243
--- Data for Name: tutores_infante; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.tutores_infante (id, usuario_id, infante_id) FROM stdin;
-\.
-
-
---
--- TOC entry 6215 (class 0 OID 17567)
--- Dependencies: 234
--- Data for Name: usuarios; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.usuarios (id, numero_identidad, nombres, apellidos, sexo, fecha_nacimiento, telefono, direccion, municipio_id, rol, idioma_id, contrasena_hash, activo) FROM stdin;
-\.
-
-
---
--- TOC entry 6237 (class 0 OID 18051)
--- Dependencies: 256
--- Data for Name: usuarios_centros; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.usuarios_centros (id, usuario_id, centro_salud_id, activo, vinculado_en) FROM stdin;
-\.
-
-
---
--- TOC entry 6212 (class 0 OID 17523)
--- Dependencies: 231
--- Data for Name: vacunas_catalogo; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-COPY public.vacunas_catalogo (id, nombre, descripcion, numero_dosis_total, intervalo_dias, edad_minima_dias, edad_maxima_dias, activo) FROM stdin;
-1	BCG	Tuberculosis	1	\N	0	3	t
-2	Hepatitis B	Hepatitis B	3	60	0	\N	t
-3	Pentavalente	DPT + Hib + HepB	3	60	60	\N	t
-4	Rotavirus	Rotavirus	2	60	60	240	t
-5	Neumocócica	Streptococcus pneumoniae	3	60	60	\N	t
-6	IPV	Polio inactivada	2	60	60	\N	t
-7	OPV	Polio oral	3	60	120	\N	t
-8	Influenza	Influenza estacional	1	365	180	\N	t
-9	MMR	Sarampión, Paperas, Rubéola	2	1825	365	\N	t
-10	Varicela	Varicela	1	\N	365	\N	t
-11	DPT Refuerzo	Difteria, Pertusis, Tétanos	1	\N	1460	\N	t
-12	Fiebre Amarilla	Fiebre Amarilla	1	\N	270	\N	t
-\.
-
-
---
--- TOC entry 6257 (class 0 OID 0)
--- Dependencies: 245
--- Name: carnet_vacunacion_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.carnet_vacunacion_id_seq', 1, false);
-
-
---
--- TOC entry 6258 (class 0 OID 0)
--- Dependencies: 251
--- Name: centros_salud_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.centros_salud_id_seq', 1, false);
-
-
---
--- TOC entry 6259 (class 0 OID 0)
--- Dependencies: 226
--- Name: departamentos_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.departamentos_id_seq', 1, false);
-
-
---
--- TOC entry 6260 (class 0 OID 0)
--- Dependencies: 232
--- Name: idiomas_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.idiomas_id_seq', 3, true);
-
-
---
--- TOC entry 6261 (class 0 OID 0)
--- Dependencies: 253
--- Name: infantes_centros_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.infantes_centros_id_seq', 1, false);
-
-
---
--- TOC entry 6262 (class 0 OID 0)
--- Dependencies: 238
--- Name: intentos_login_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.intentos_login_id_seq', 1, false);
-
-
---
--- TOC entry 6263 (class 0 OID 0)
--- Dependencies: 228
--- Name: municipios_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.municipios_id_seq', 1, false);
-
-
---
--- TOC entry 6264 (class 0 OID 0)
--- Dependencies: 247
--- Name: notificaciones_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.notificaciones_id_seq', 1, false);
-
-
---
--- TOC entry 6265 (class 0 OID 0)
--- Dependencies: 236
--- Name: otp_sms_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.otp_sms_id_seq', 1, false);
-
-
---
--- TOC entry 6266 (class 0 OID 0)
--- Dependencies: 242
--- Name: tutores_infante_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.tutores_infante_id_seq', 1, false);
-
-
---
--- TOC entry 6267 (class 0 OID 0)
--- Dependencies: 255
--- Name: usuarios_centros_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.usuarios_centros_id_seq', 1, false);
-
-
---
--- TOC entry 6268 (class 0 OID 0)
--- Dependencies: 230
--- Name: vacunas_catalogo_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
-SELECT pg_catalog.setval('public.vacunas_catalogo_id_seq', 12, true);
-
-
---
--- TOC entry 5985 (class 2606 OID 17802)
+-- TOC entry 5988 (class 2606 OID 17802)
 -- Name: carnet_vacunacion carnet_vacunacion_infante_id_vacuna_id_numero_dosis_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1213,7 +903,7 @@ ALTER TABLE ONLY public.carnet_vacunacion
 
 
 --
--- TOC entry 5987 (class 2606 OID 17800)
+-- TOC entry 5990 (class 2606 OID 17800)
 -- Name: carnet_vacunacion carnet_vacunacion_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1222,7 +912,7 @@ ALTER TABLE ONLY public.carnet_vacunacion
 
 
 --
--- TOC entry 6002 (class 2606 OID 17995)
+-- TOC entry 6005 (class 2606 OID 17995)
 -- Name: centros_salud centros_salud_codigo_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1231,7 +921,7 @@ ALTER TABLE ONLY public.centros_salud
 
 
 --
--- TOC entry 6004 (class 2606 OID 17993)
+-- TOC entry 6007 (class 2606 OID 17993)
 -- Name: centros_salud centros_salud_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1240,7 +930,7 @@ ALTER TABLE ONLY public.centros_salud
 
 
 --
--- TOC entry 5981 (class 2606 OID 17756)
+-- TOC entry 5984 (class 2606 OID 17756)
 -- Name: delegaciones_qr delegaciones_qr_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1249,7 +939,7 @@ ALTER TABLE ONLY public.delegaciones_qr
 
 
 --
--- TOC entry 5983 (class 2606 OID 17758)
+-- TOC entry 5986 (class 2606 OID 17758)
 -- Name: delegaciones_qr delegaciones_qr_qr_token_hash_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1258,7 +948,7 @@ ALTER TABLE ONLY public.delegaciones_qr
 
 
 --
--- TOC entry 5928 (class 2606 OID 17502)
+-- TOC entry 5931 (class 2606 OID 17502)
 -- Name: departamentos departamentos_nombre_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1267,7 +957,7 @@ ALTER TABLE ONLY public.departamentos
 
 
 --
--- TOC entry 5930 (class 2606 OID 17500)
+-- TOC entry 5933 (class 2606 OID 17500)
 -- Name: departamentos departamentos_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1276,7 +966,7 @@ ALTER TABLE ONLY public.departamentos
 
 
 --
--- TOC entry 5940 (class 2606 OID 17554)
+-- TOC entry 5943 (class 2606 OID 17554)
 -- Name: idiomas idiomas_codigo_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1285,7 +975,7 @@ ALTER TABLE ONLY public.idiomas
 
 
 --
--- TOC entry 5942 (class 2606 OID 17556)
+-- TOC entry 5945 (class 2606 OID 17556)
 -- Name: idiomas idiomas_nombre_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1294,7 +984,7 @@ ALTER TABLE ONLY public.idiomas
 
 
 --
--- TOC entry 5944 (class 2606 OID 17552)
+-- TOC entry 5947 (class 2606 OID 17552)
 -- Name: idiomas idiomas_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1303,7 +993,7 @@ ALTER TABLE ONLY public.idiomas
 
 
 --
--- TOC entry 6011 (class 2606 OID 18026)
+-- TOC entry 6014 (class 2606 OID 18026)
 -- Name: infantes_centros infantes_centros_infante_id_centro_salud_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1312,7 +1002,7 @@ ALTER TABLE ONLY public.infantes_centros
 
 
 --
--- TOC entry 6013 (class 2606 OID 18024)
+-- TOC entry 6016 (class 2606 OID 18024)
 -- Name: infantes_centros infantes_centros_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1321,7 +1011,7 @@ ALTER TABLE ONLY public.infantes_centros
 
 
 --
--- TOC entry 5971 (class 2606 OID 17710)
+-- TOC entry 5974 (class 2606 OID 17710)
 -- Name: infantes infantes_numero_identidad_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1330,7 +1020,7 @@ ALTER TABLE ONLY public.infantes
 
 
 --
--- TOC entry 5973 (class 2606 OID 17708)
+-- TOC entry 5976 (class 2606 OID 17708)
 -- Name: infantes infantes_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1339,7 +1029,7 @@ ALTER TABLE ONLY public.infantes
 
 
 --
--- TOC entry 5963 (class 2606 OID 17667)
+-- TOC entry 5966 (class 2606 OID 17667)
 -- Name: intentos_login intentos_login_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1348,7 +1038,7 @@ ALTER TABLE ONLY public.intentos_login
 
 
 --
--- TOC entry 5932 (class 2606 OID 17516)
+-- TOC entry 5935 (class 2606 OID 17516)
 -- Name: municipios municipios_nombre_departamento_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1357,7 +1047,7 @@ ALTER TABLE ONLY public.municipios
 
 
 --
--- TOC entry 5934 (class 2606 OID 17514)
+-- TOC entry 5937 (class 2606 OID 17514)
 -- Name: municipios municipios_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1366,7 +1056,7 @@ ALTER TABLE ONLY public.municipios
 
 
 --
--- TOC entry 5996 (class 2606 OID 17858)
+-- TOC entry 5999 (class 2606 OID 17858)
 -- Name: notificaciones notificaciones_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1375,7 +1065,7 @@ ALTER TABLE ONLY public.notificaciones
 
 
 --
--- TOC entry 5961 (class 2606 OID 17647)
+-- TOC entry 5964 (class 2606 OID 17647)
 -- Name: otp_sms otp_sms_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1384,7 +1074,7 @@ ALTER TABLE ONLY public.otp_sms
 
 
 --
--- TOC entry 5955 (class 2606 OID 17618)
+-- TOC entry 5958 (class 2606 OID 17618)
 -- Name: personal_salud personal_salud_codigo_empleado_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1393,7 +1083,7 @@ ALTER TABLE ONLY public.personal_salud
 
 
 --
--- TOC entry 5957 (class 2606 OID 17616)
+-- TOC entry 5960 (class 2606 OID 17616)
 -- Name: personal_salud personal_salud_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1402,7 +1092,7 @@ ALTER TABLE ONLY public.personal_salud
 
 
 --
--- TOC entry 5999 (class 2606 OID 17897)
+-- TOC entry 6002 (class 2606 OID 17897)
 -- Name: registros_offline registros_offline_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1411,7 +1101,7 @@ ALTER TABLE ONLY public.registros_offline
 
 
 --
--- TOC entry 5965 (class 2606 OID 17681)
+-- TOC entry 5968 (class 2606 OID 17681)
 -- Name: sesiones sesiones_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1420,7 +1110,7 @@ ALTER TABLE ONLY public.sesiones
 
 
 --
--- TOC entry 5967 (class 2606 OID 17683)
+-- TOC entry 5970 (class 2606 OID 17683)
 -- Name: sesiones sesiones_token_hash_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1429,7 +1119,7 @@ ALTER TABLE ONLY public.sesiones
 
 
 --
--- TOC entry 5977 (class 2606 OID 17729)
+-- TOC entry 5980 (class 2606 OID 17729)
 -- Name: tutores_infante tutores_infante_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1438,7 +1128,7 @@ ALTER TABLE ONLY public.tutores_infante
 
 
 --
--- TOC entry 5979 (class 2606 OID 17731)
+-- TOC entry 5982 (class 2606 OID 17731)
 -- Name: tutores_infante tutores_infante_usuario_id_infante_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1447,7 +1137,7 @@ ALTER TABLE ONLY public.tutores_infante
 
 
 --
--- TOC entry 6017 (class 2606 OID 18062)
+-- TOC entry 6020 (class 2606 OID 18062)
 -- Name: usuarios_centros usuarios_centros_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1456,7 +1146,7 @@ ALTER TABLE ONLY public.usuarios_centros
 
 
 --
--- TOC entry 6019 (class 2606 OID 18064)
+-- TOC entry 6022 (class 2606 OID 18064)
 -- Name: usuarios_centros usuarios_centros_usuario_id_centro_salud_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1465,7 +1155,7 @@ ALTER TABLE ONLY public.usuarios_centros
 
 
 --
--- TOC entry 5949 (class 2606 OID 17595)
+-- TOC entry 5952 (class 2606 OID 17595)
 -- Name: usuarios usuarios_numero_identidad_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1474,7 +1164,7 @@ ALTER TABLE ONLY public.usuarios
 
 
 --
--- TOC entry 5951 (class 2606 OID 17593)
+-- TOC entry 5954 (class 2606 OID 17593)
 -- Name: usuarios usuarios_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1483,7 +1173,7 @@ ALTER TABLE ONLY public.usuarios
 
 
 --
--- TOC entry 5936 (class 2606 OID 17542)
+-- TOC entry 5939 (class 2606 OID 17542)
 -- Name: vacunas_catalogo vacunas_catalogo_nombre_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1492,7 +1182,7 @@ ALTER TABLE ONLY public.vacunas_catalogo
 
 
 --
--- TOC entry 5938 (class 2606 OID 17540)
+-- TOC entry 5941 (class 2606 OID 17540)
 -- Name: vacunas_catalogo vacunas_catalogo_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1501,7 +1191,7 @@ ALTER TABLE ONLY public.vacunas_catalogo
 
 
 --
--- TOC entry 6000 (class 1259 OID 17915)
+-- TOC entry 6003 (class 1259 OID 17915)
 -- Name: cobertura_vacunacion_municipio_municipio_id_vacuna_id_idx; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1509,7 +1199,7 @@ CREATE UNIQUE INDEX cobertura_vacunacion_municipio_municipio_id_vacuna_id_idx ON
 
 
 --
--- TOC entry 5988 (class 1259 OID 17956)
+-- TOC entry 5991 (class 1259 OID 17956)
 -- Name: idx_carnet_estado; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1517,7 +1207,7 @@ CREATE INDEX idx_carnet_estado ON public.carnet_vacunacion USING btree (estado);
 
 
 --
--- TOC entry 5989 (class 1259 OID 17957)
+-- TOC entry 5992 (class 1259 OID 17957)
 -- Name: idx_carnet_fecha_programada; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1525,7 +1215,7 @@ CREATE INDEX idx_carnet_fecha_programada ON public.carnet_vacunacion USING btree
 
 
 --
--- TOC entry 5990 (class 1259 OID 17955)
+-- TOC entry 5993 (class 1259 OID 17955)
 -- Name: idx_carnet_infante; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1533,7 +1223,7 @@ CREATE INDEX idx_carnet_infante ON public.carnet_vacunacion USING btree (infante
 
 
 --
--- TOC entry 5991 (class 1259 OID 17958)
+-- TOC entry 5994 (class 1259 OID 17958)
 -- Name: idx_carnet_registrado_por; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1541,7 +1231,7 @@ CREATE INDEX idx_carnet_registrado_por ON public.carnet_vacunacion USING btree (
 
 
 --
--- TOC entry 6005 (class 1259 OID 18002)
+-- TOC entry 6008 (class 1259 OID 18002)
 -- Name: idx_centros_codigo; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1549,7 +1239,7 @@ CREATE INDEX idx_centros_codigo ON public.centros_salud USING btree (codigo);
 
 
 --
--- TOC entry 6006 (class 1259 OID 18001)
+-- TOC entry 6009 (class 1259 OID 18001)
 -- Name: idx_centros_municipio; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1557,7 +1247,7 @@ CREATE INDEX idx_centros_municipio ON public.centros_salud USING btree (municipi
 
 
 --
--- TOC entry 6007 (class 1259 OID 18048)
+-- TOC entry 6010 (class 1259 OID 18048)
 -- Name: idx_infantes_centros_centro; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1565,7 +1255,7 @@ CREATE INDEX idx_infantes_centros_centro ON public.infantes_centros USING btree 
 
 
 --
--- TOC entry 6008 (class 1259 OID 18049)
+-- TOC entry 6011 (class 1259 OID 18049)
 -- Name: idx_infantes_centros_estado; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1573,7 +1263,7 @@ CREATE INDEX idx_infantes_centros_estado ON public.infantes_centros USING btree 
 
 
 --
--- TOC entry 6009 (class 1259 OID 18047)
+-- TOC entry 6012 (class 1259 OID 18047)
 -- Name: idx_infantes_centros_infante; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1581,7 +1271,7 @@ CREATE INDEX idx_infantes_centros_infante ON public.infantes_centros USING btree
 
 
 --
--- TOC entry 5968 (class 1259 OID 17952)
+-- TOC entry 5971 (class 1259 OID 17952)
 -- Name: idx_infantes_municipio; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1589,7 +1279,7 @@ CREATE INDEX idx_infantes_municipio ON public.infantes USING btree (municipio_id
 
 
 --
--- TOC entry 5969 (class 1259 OID 17951)
+-- TOC entry 5972 (class 1259 OID 17951)
 -- Name: idx_infantes_numero_identidad; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1597,7 +1287,7 @@ CREATE INDEX idx_infantes_numero_identidad ON public.infantes USING btree (numer
 
 
 --
--- TOC entry 5992 (class 1259 OID 17963)
+-- TOC entry 5995 (class 1259 OID 17963)
 -- Name: idx_notif_estado; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1605,7 +1295,7 @@ CREATE INDEX idx_notif_estado ON public.notificaciones USING btree (estado);
 
 
 --
--- TOC entry 5993 (class 1259 OID 17962)
+-- TOC entry 5996 (class 1259 OID 17962)
 -- Name: idx_notif_programada; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1613,7 +1303,7 @@ CREATE INDEX idx_notif_programada ON public.notificaciones USING btree (programa
 
 
 --
--- TOC entry 5994 (class 1259 OID 17961)
+-- TOC entry 5997 (class 1259 OID 17961)
 -- Name: idx_notif_usuario; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1621,7 +1311,7 @@ CREATE INDEX idx_notif_usuario ON public.notificaciones USING btree (usuario_id)
 
 
 --
--- TOC entry 5997 (class 1259 OID 17967)
+-- TOC entry 6000 (class 1259 OID 17967)
 -- Name: idx_offline_estado; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1629,7 +1319,7 @@ CREATE INDEX idx_offline_estado ON public.registros_offline USING btree (estado_
 
 
 --
--- TOC entry 5958 (class 1259 OID 17960)
+-- TOC entry 5961 (class 1259 OID 17960)
 -- Name: idx_otp_expira; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1637,7 +1327,7 @@ CREATE INDEX idx_otp_expira ON public.otp_sms USING btree (expira_en);
 
 
 --
--- TOC entry 5959 (class 1259 OID 17959)
+-- TOC entry 5962 (class 1259 OID 17959)
 -- Name: idx_otp_usuario; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1645,7 +1335,7 @@ CREATE INDEX idx_otp_usuario ON public.otp_sms USING btree (usuario_id);
 
 
 --
--- TOC entry 5952 (class 1259 OID 18008)
+-- TOC entry 5955 (class 1259 OID 18008)
 -- Name: idx_personal_centro; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1653,7 +1343,7 @@ CREATE INDEX idx_personal_centro ON public.personal_salud USING btree (centro_sa
 
 
 --
--- TOC entry 5953 (class 1259 OID 17950)
+-- TOC entry 5956 (class 1259 OID 17950)
 -- Name: idx_personal_salud_codigo; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1661,7 +1351,7 @@ CREATE INDEX idx_personal_salud_codigo ON public.personal_salud USING btree (cod
 
 
 --
--- TOC entry 5974 (class 1259 OID 17954)
+-- TOC entry 5977 (class 1259 OID 17954)
 -- Name: idx_tutores_infante; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1669,7 +1359,7 @@ CREATE INDEX idx_tutores_infante ON public.tutores_infante USING btree (infante_
 
 
 --
--- TOC entry 5975 (class 1259 OID 17953)
+-- TOC entry 5978 (class 1259 OID 17953)
 -- Name: idx_tutores_usuario; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1677,7 +1367,7 @@ CREATE INDEX idx_tutores_usuario ON public.tutores_infante USING btree (usuario_
 
 
 --
--- TOC entry 6014 (class 1259 OID 18076)
+-- TOC entry 6017 (class 1259 OID 18076)
 -- Name: idx_usr_centros_centro; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1685,7 +1375,7 @@ CREATE INDEX idx_usr_centros_centro ON public.usuarios_centros USING btree (cent
 
 
 --
--- TOC entry 6015 (class 1259 OID 18075)
+-- TOC entry 6018 (class 1259 OID 18075)
 -- Name: idx_usr_centros_usuario; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1693,7 +1383,7 @@ CREATE INDEX idx_usr_centros_usuario ON public.usuarios_centros USING btree (usu
 
 
 --
--- TOC entry 5945 (class 1259 OID 17949)
+-- TOC entry 5948 (class 1259 OID 17949)
 -- Name: idx_usuarios_municipio; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1701,7 +1391,7 @@ CREATE INDEX idx_usuarios_municipio ON public.usuarios USING btree (municipio_id
 
 
 --
--- TOC entry 5946 (class 1259 OID 17947)
+-- TOC entry 5949 (class 1259 OID 17947)
 -- Name: idx_usuarios_numero_identidad; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1709,7 +1399,7 @@ CREATE INDEX idx_usuarios_numero_identidad ON public.usuarios USING btree (numer
 
 
 --
--- TOC entry 5947 (class 1259 OID 17948)
+-- TOC entry 5950 (class 1259 OID 17948)
 -- Name: idx_usuarios_rol; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -1717,7 +1407,7 @@ CREATE INDEX idx_usuarios_rol ON public.usuarios USING btree (rol);
 
 
 --
--- TOC entry 6053 (class 2620 OID 17971)
+-- TOC entry 6056 (class 2620 OID 17971)
 -- Name: carnet_vacunacion trg_carnet_actualizado; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
@@ -1725,7 +1415,7 @@ CREATE TRIGGER trg_carnet_actualizado BEFORE UPDATE ON public.carnet_vacunacion 
 
 
 --
--- TOC entry 6052 (class 2620 OID 17970)
+-- TOC entry 6055 (class 2620 OID 17970)
 -- Name: infantes trg_infantes_actualizado; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
@@ -1733,7 +1423,7 @@ CREATE TRIGGER trg_infantes_actualizado BEFORE UPDATE ON public.infantes FOR EAC
 
 
 --
--- TOC entry 6051 (class 2620 OID 17969)
+-- TOC entry 6054 (class 2620 OID 17969)
 -- Name: usuarios trg_usuarios_actualizado; Type: TRIGGER; Schema: public; Owner: postgres
 --
 
@@ -1741,7 +1431,7 @@ CREATE TRIGGER trg_usuarios_actualizado BEFORE UPDATE ON public.usuarios FOR EAC
 
 
 --
--- TOC entry 6033 (class 2606 OID 18084)
+-- TOC entry 6036 (class 2606 OID 18084)
 -- Name: carnet_vacunacion carnet_vacunacion_centro_aplicacion_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1750,7 +1440,7 @@ ALTER TABLE ONLY public.carnet_vacunacion
 
 
 --
--- TOC entry 6034 (class 2606 OID 17803)
+-- TOC entry 6037 (class 2606 OID 17803)
 -- Name: carnet_vacunacion carnet_vacunacion_infante_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1759,7 +1449,7 @@ ALTER TABLE ONLY public.carnet_vacunacion
 
 
 --
--- TOC entry 6035 (class 2606 OID 17823)
+-- TOC entry 6038 (class 2606 OID 17823)
 -- Name: carnet_vacunacion carnet_vacunacion_municipio_aplicacion_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1768,7 +1458,7 @@ ALTER TABLE ONLY public.carnet_vacunacion
 
 
 --
--- TOC entry 6036 (class 2606 OID 17813)
+-- TOC entry 6039 (class 2606 OID 17813)
 -- Name: carnet_vacunacion carnet_vacunacion_registrado_por_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1777,7 +1467,7 @@ ALTER TABLE ONLY public.carnet_vacunacion
 
 
 --
--- TOC entry 6037 (class 2606 OID 17808)
+-- TOC entry 6040 (class 2606 OID 17808)
 -- Name: carnet_vacunacion carnet_vacunacion_vacuna_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1786,7 +1476,7 @@ ALTER TABLE ONLY public.carnet_vacunacion
 
 
 --
--- TOC entry 6038 (class 2606 OID 17818)
+-- TOC entry 6041 (class 2606 OID 17818)
 -- Name: carnet_vacunacion carnet_vacunacion_validado_por_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1795,7 +1485,7 @@ ALTER TABLE ONLY public.carnet_vacunacion
 
 
 --
--- TOC entry 6044 (class 2606 OID 17996)
+-- TOC entry 6047 (class 2606 OID 17996)
 -- Name: centros_salud centros_salud_municipio_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1804,7 +1494,7 @@ ALTER TABLE ONLY public.centros_salud
 
 
 --
--- TOC entry 6031 (class 2606 OID 17764)
+-- TOC entry 6034 (class 2606 OID 17764)
 -- Name: delegaciones_qr delegaciones_qr_infante_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1813,7 +1503,7 @@ ALTER TABLE ONLY public.delegaciones_qr
 
 
 --
--- TOC entry 6032 (class 2606 OID 17759)
+-- TOC entry 6035 (class 2606 OID 17759)
 -- Name: delegaciones_qr delegaciones_qr_tutor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1822,7 +1512,7 @@ ALTER TABLE ONLY public.delegaciones_qr
 
 
 --
--- TOC entry 6045 (class 2606 OID 18032)
+-- TOC entry 6048 (class 2606 OID 18032)
 -- Name: infantes_centros infantes_centros_centro_salud_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1831,7 +1521,7 @@ ALTER TABLE ONLY public.infantes_centros
 
 
 --
--- TOC entry 6046 (class 2606 OID 18027)
+-- TOC entry 6049 (class 2606 OID 18027)
 -- Name: infantes_centros infantes_centros_infante_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1840,7 +1530,7 @@ ALTER TABLE ONLY public.infantes_centros
 
 
 --
--- TOC entry 6047 (class 2606 OID 18042)
+-- TOC entry 6050 (class 2606 OID 18042)
 -- Name: infantes_centros infantes_centros_respondido_por_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1849,7 +1539,7 @@ ALTER TABLE ONLY public.infantes_centros
 
 
 --
--- TOC entry 6048 (class 2606 OID 18037)
+-- TOC entry 6051 (class 2606 OID 18037)
 -- Name: infantes_centros infantes_centros_solicitado_por_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1858,7 +1548,7 @@ ALTER TABLE ONLY public.infantes_centros
 
 
 --
--- TOC entry 6028 (class 2606 OID 17711)
+-- TOC entry 6031 (class 2606 OID 17711)
 -- Name: infantes infantes_municipio_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1867,7 +1557,7 @@ ALTER TABLE ONLY public.infantes
 
 
 --
--- TOC entry 6020 (class 2606 OID 17517)
+-- TOC entry 6023 (class 2606 OID 17517)
 -- Name: municipios municipios_departamento_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1876,7 +1566,7 @@ ALTER TABLE ONLY public.municipios
 
 
 --
--- TOC entry 6039 (class 2606 OID 18079)
+-- TOC entry 6042 (class 2606 OID 18079)
 -- Name: notificaciones notificaciones_infante_centro_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1885,7 +1575,7 @@ ALTER TABLE ONLY public.notificaciones
 
 
 --
--- TOC entry 6040 (class 2606 OID 17864)
+-- TOC entry 6043 (class 2606 OID 17864)
 -- Name: notificaciones notificaciones_infante_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1894,7 +1584,7 @@ ALTER TABLE ONLY public.notificaciones
 
 
 --
--- TOC entry 6041 (class 2606 OID 17859)
+-- TOC entry 6044 (class 2606 OID 17859)
 -- Name: notificaciones notificaciones_usuario_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1903,7 +1593,7 @@ ALTER TABLE ONLY public.notificaciones
 
 
 --
--- TOC entry 6042 (class 2606 OID 17869)
+-- TOC entry 6045 (class 2606 OID 17869)
 -- Name: notificaciones notificaciones_vacuna_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1912,7 +1602,7 @@ ALTER TABLE ONLY public.notificaciones
 
 
 --
--- TOC entry 6026 (class 2606 OID 17648)
+-- TOC entry 6029 (class 2606 OID 17648)
 -- Name: otp_sms otp_sms_usuario_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1921,7 +1611,7 @@ ALTER TABLE ONLY public.otp_sms
 
 
 --
--- TOC entry 6023 (class 2606 OID 18003)
+-- TOC entry 6026 (class 2606 OID 18003)
 -- Name: personal_salud personal_salud_centro_salud_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1930,7 +1620,7 @@ ALTER TABLE ONLY public.personal_salud
 
 
 --
--- TOC entry 6024 (class 2606 OID 17624)
+-- TOC entry 6027 (class 2606 OID 17624)
 -- Name: personal_salud personal_salud_municipio_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1939,7 +1629,7 @@ ALTER TABLE ONLY public.personal_salud
 
 
 --
--- TOC entry 6025 (class 2606 OID 17619)
+-- TOC entry 6028 (class 2606 OID 17619)
 -- Name: personal_salud personal_salud_usuario_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1948,7 +1638,7 @@ ALTER TABLE ONLY public.personal_salud
 
 
 --
--- TOC entry 6043 (class 2606 OID 17898)
+-- TOC entry 6046 (class 2606 OID 17898)
 -- Name: registros_offline registros_offline_personal_salud_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1957,7 +1647,7 @@ ALTER TABLE ONLY public.registros_offline
 
 
 --
--- TOC entry 6027 (class 2606 OID 17684)
+-- TOC entry 6030 (class 2606 OID 17684)
 -- Name: sesiones sesiones_usuario_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1966,7 +1656,7 @@ ALTER TABLE ONLY public.sesiones
 
 
 --
--- TOC entry 6029 (class 2606 OID 17737)
+-- TOC entry 6032 (class 2606 OID 17737)
 -- Name: tutores_infante tutores_infante_infante_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1975,7 +1665,7 @@ ALTER TABLE ONLY public.tutores_infante
 
 
 --
--- TOC entry 6030 (class 2606 OID 17732)
+-- TOC entry 6033 (class 2606 OID 17732)
 -- Name: tutores_infante tutores_infante_usuario_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1984,7 +1674,7 @@ ALTER TABLE ONLY public.tutores_infante
 
 
 --
--- TOC entry 6049 (class 2606 OID 18070)
+-- TOC entry 6052 (class 2606 OID 18070)
 -- Name: usuarios_centros usuarios_centros_centro_salud_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1993,7 +1683,7 @@ ALTER TABLE ONLY public.usuarios_centros
 
 
 --
--- TOC entry 6050 (class 2606 OID 18065)
+-- TOC entry 6053 (class 2606 OID 18065)
 -- Name: usuarios_centros usuarios_centros_usuario_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -2002,7 +1692,7 @@ ALTER TABLE ONLY public.usuarios_centros
 
 
 --
--- TOC entry 6021 (class 2606 OID 17601)
+-- TOC entry 6024 (class 2606 OID 17601)
 -- Name: usuarios usuarios_idioma_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -2011,36 +1701,19 @@ ALTER TABLE ONLY public.usuarios
 
 
 --
--- TOC entry 6022 (class 2606 OID 17596)
+-- TOC entry 6025 (class 2606 OID 17596)
 -- Name: usuarios usuarios_municipio_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.usuarios
     ADD CONSTRAINT usuarios_municipio_id_fkey FOREIGN KEY (municipio_id) REFERENCES public.municipios(id);
 
-ALTER TABLE public.usuarios
-  ADD COLUMN actualizado_en timestamp with time zone DEFAULT NOW();
 
-ALTER TABLE public.infantes
-  ADD COLUMN actualizado_en timestamp with time zone DEFAULT NOW();
-
-ALTER TABLE public.carnet_vacunacion
-  ADD COLUMN actualizado_en timestamp with time zone DEFAULT NOW();
-
---
--- TOC entry 6231 (class 0 OID 17903)
--- Dependencies: 250 6239
--- Name: cobertura_vacunacion_municipio; Type: MATERIALIZED VIEW DATA; Schema: public; Owner: postgres
---
-
-REFRESH MATERIALIZED VIEW public.cobertura_vacunacion_municipio;
-
-
--- Completed on 2026-07-10 11:11:44
+-- Completed on 2026-07-31 18:33:16
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict eQTto6NQigG4PB1lXNN7hAWd4tJhcsjgodp4AsIXeNbEnzDPvG57bIIp3cDn6Jv
+\unrestrict 8Cc7q4e3Vanqp60yNODA8DPTKvL9TnYAlXwCLV8TicdOXAtOdaozPN0vef7WGIi
 
