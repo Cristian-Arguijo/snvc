@@ -1,4 +1,5 @@
 import { Router } from "express"
+import { createHash } from "crypto"
 import { db } from "../db/client"
 import { requireAuth, requireRole, type AuthRequest } from "../middleware/auth"
 import { requireTenant } from "../middleware/tenant"
@@ -7,9 +8,70 @@ import {
   historialFilterSchema,
   verificarVacunaSchema,
   rechazarVacunaSchema,
+  verificarDelegacionSchema,
 } from "@sncv/shared"
 
 export const vacunasRouter = Router()
+
+// POST /api/vacunas/delegaciones/verificar
+// El escaneo confirma la autorización y consume el código para impedir reusos.
+vacunasRouter.post(
+  "/delegaciones/verificar",
+  requireAuth,
+  requireRole("personal_salud"),
+  requireTenant,
+  async (req: AuthRequest, res) => {
+    const parsed = verificarDelegacionSchema.safeParse({ qrPayload: req.body?.qr_payload })
+    if (!parsed.success) {
+      res.status(400).json({ error: { code: "invalid_qr", message: "El código QR no tiene un formato válido" } })
+      return
+    }
+
+    const token = parsed.data.qrPayload.split(":").at(-1)!
+    const tokenHash = createHash("sha256").update(token).digest("hex")
+
+    try {
+      const result = await db.query(
+        `UPDATE delegaciones_qr d
+         SET usado = true
+         FROM infantes i, usuarios t
+         WHERE d.infante_id = i.id
+           AND t.id = d.tutor_id
+           AND d.qr_token_hash = $1
+           AND d.usado = false
+           AND d.expira_en > NOW()
+         RETURNING d.id, d.expira_en, i.id AS infante_id, i.nombres AS infante_nombres,
+                   i.apellidos AS infante_apellidos, i.numero_identidad AS infante_numero_identidad,
+                   t.nombres AS tutor_nombres, t.apellidos AS tutor_apellidos`,
+        [tokenHash],
+      )
+      const delegation = result.rows[0]
+      if (!delegation) {
+        res.status(404).json({
+          error: { code: "invalid_or_expired_qr", message: "El código ya fue usado, venció o no existe" },
+        })
+        return
+      }
+
+      res.json({
+        delegation: {
+          id: delegation.id,
+          expiresAt: delegation.expira_en,
+          infante: {
+            id: delegation.infante_id,
+            nombres: delegation.infante_nombres,
+            apellidos: delegation.infante_apellidos,
+            numeroIdentidad: delegation.infante_numero_identidad,
+          },
+          tutor: `${delegation.tutor_nombres} ${delegation.tutor_apellidos}`,
+        },
+      })
+    } catch (err) {
+      console.error(err)
+      res.status(500).json({ error: { code: "server_error", message: "No se pudo verificar la delegación" } })
+    }
+  },
+)
 
 const VACUNA_SELECT = `
   SELECT

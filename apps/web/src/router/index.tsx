@@ -10,6 +10,7 @@ import { DashboardPage } from "@/pages/personal/dashboard";
 import { VacunasPendientesPage } from "@/pages/personal/vacunas-pendientes";
 import { VacunaDetailPage } from "@/pages/personal/vacuna-detail";
 import { HistorialPage } from "@/pages/personal/historial";
+import { DelegacionesPage } from "@/pages/personal/delegaciones";
 import { UnauthorizedPage } from "@/pages/errors/unauthorized";
 import { NotFoundPage } from "@/pages/errors/not-found";
 import { HijosPage } from "@/pages/padre/hijos";
@@ -104,6 +105,14 @@ const router = createBrowserRouter([
         element: (
           <RoleGuard roles={[...PERSONAL_ROLES]}>
             <HistorialPage />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: "delegaciones",
+        element: (
+          <RoleGuard roles={[...PERSONAL_ROLES]}>
+            <DelegacionesPage />
           </RoleGuard>
         ),
       },

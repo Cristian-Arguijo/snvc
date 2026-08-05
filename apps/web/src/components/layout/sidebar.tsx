@@ -17,6 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
   { to: "/vacunas", label: "Vacunas pendientes", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
   { to: "/historial", label: "Historial", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/delegaciones", label: "Escanear delegación", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
   { to: "/admin/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.ADMINISTRADOR] },
   { to: "/admin/personal", label: "Personal", icon: "id", roles: [ROLES.ADMINISTRADOR] },
   { to: "/hijos", label: "Mis hijos", icon: "id", roles: [ROLES.PADRE_ENCARGADO] },
