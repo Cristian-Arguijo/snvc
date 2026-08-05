@@ -3,25 +3,25 @@ import { ROLES, ROLES_LABELS, type Rol } from "@sncv/shared";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/hooks/use-auth";
 import { Logo } from "@/components/ui/logo";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 interface NavItem {
   to: string;
   label: string;
-  icon: "chart" | "globe" | "cog" | "id";
+  icon: IconName;
   roles: Rol[];
   badge?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/vacunas/registrar", label: "Registrar vacuna", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/vacunas", label: "Vacunas pendientes", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/historial", label: "Historial", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/admin/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.ADMINISTRADOR] },
-  { to: "/admin/personal", label: "Personal", icon: "id", roles: [ROLES.ADMINISTRADOR] },
-  { to: "/hijos", label: "Mis hijos", icon: "id", roles: [ROLES.PADRE_ENCARGADO] },
-  { to: "/qr", label: "QR delegación", icon: "cog", roles: [ROLES.PADRE_ENCARGADO] },
+  { to: "/dashboard", label: "Dashboard", icon: "dashboard", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/vacunas/registrar", label: "Registrar vacuna", icon: "syringe", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/vacunas", label: "Vacunas pendientes", icon: "clock", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/historial", label: "Historial", icon: "history", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/admin/dashboard", label: "Dashboard", icon: "dashboard", roles: [ROLES.ADMINISTRADOR] },
+  { to: "/admin/personal", label: "Personal", icon: "users", roles: [ROLES.ADMINISTRADOR] },
+  { to: "/hijos", label: "Mis hijos", icon: "baby", roles: [ROLES.PADRE_ENCARGADO] },
+  { to: "/qr", label: "QR delegación", icon: "qr", roles: [ROLES.PADRE_ENCARGADO] },
 ];
 
 interface SidebarProps {

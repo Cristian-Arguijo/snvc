@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { ROLES_LABELS} from "@sncv/shared";
 
+// Perfil del padre/encargado: sus datos, el centro activo y el
+// boton para cerrar sesion.
 export function PerfilPage() {
   const { user, logout } = useAuth();
   const { activeTenant } = useTenant();
@@ -18,6 +20,7 @@ export function PerfilPage() {
 
   if (!user) return null;
 
+  // Iniciales para el avatar (primera letra del nombre y del apellido)
   const initials = `${user.nombre?.[0] ?? user.nombres?.[0] ?? ""}${user.apellido?.[0] ?? user.apellidos?.[0] ?? ""}`.toUpperCase();
 
   return (

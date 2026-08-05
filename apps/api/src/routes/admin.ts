@@ -28,6 +28,7 @@ function toPersonalItem(row: Record<string, unknown>) {
     centroNombre: row.centro_nombre,
     municipioId: row.municipio_id ?? null,
     activo: row.activo_personal === true || row.activo_personal === undefined ? row.activo_usuario : row.activo_personal,
+    creadoEn: row.creado_en,
   }
 }
 
@@ -73,7 +74,7 @@ adminRouter.get("/personal", async (req: AuthRequest, res) => {
     const result = await db.query(
       `SELECT
          u.id, u.numero_identidad, u.nombres, u.apellidos, u.telefono,
-         u.activo AS activo_usuario,
+         u.activo AS activo_usuario, u.creado_en,
          ps.codigo_empleado, ps.activo AS activo_personal, ps.municipio_id,
          ps.centro_salud_id, cs.nombre AS centro_nombre
        FROM personal_salud ps
@@ -161,7 +162,7 @@ adminRouter.post("/personal", async (req: AuthRequest, res) => {
     const fresh = await db.query(
       `SELECT
          u.id, u.numero_identidad, u.nombres, u.apellidos, u.telefono,
-         u.activo AS activo_usuario,
+         u.activo AS activo_usuario, u.creado_en,
          ps.codigo_empleado, ps.activo AS activo_personal, ps.municipio_id,
          ps.centro_salud_id, cs.nombre AS centro_nombre
        FROM personal_salud ps
@@ -209,7 +210,7 @@ adminRouter.patch("/personal/:id/desactivar", async (req: AuthRequest, res) => {
     const fresh = await db.query(
       `SELECT
          u.id, u.numero_identidad, u.nombres, u.apellidos, u.telefono,
-         u.activo AS activo_usuario,
+         u.activo AS activo_usuario, u.creado_en,
          ps.codigo_empleado, ps.activo AS activo_personal, ps.municipio_id,
          ps.centro_salud_id, cs.nombre AS centro_nombre
        FROM personal_salud ps

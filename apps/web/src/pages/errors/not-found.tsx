@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 
+// Se muestra cuando la ruta no existe (error 404 del router)
 export function NotFoundPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-white p-6">

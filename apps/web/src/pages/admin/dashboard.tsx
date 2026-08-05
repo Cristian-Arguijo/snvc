@@ -5,8 +5,12 @@ import { useTenant } from "@/hooks/use-tenant";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton, EmptyState, ErrorState } from "@/components/ui/feedback";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { formatFecha } from "@sncv/shared";
 
+// Panel principal del administrador. Resume cuanto personal tiene
+// registrado (total, activo e inactivo) y muestra los ultimos 5 que
+// se crearon.
 export function AdminDashboardPage() {
   const { user } = useAuth();
   const { availableTenants } = useTenant();
@@ -49,22 +53,29 @@ export function AdminDashboardPage() {
         </p>
       </div>
 
+      {/* Metricas rapidas del panel: total, activos e inactivos */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <Card>
-          <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Total personal</p>
-          <p className="mt-1 text-3xl font-display font-semibold text-neutral-900">{total}</p>
-          <p className="mt-1 text-xs text-neutral-600 font-body">En {availableTenants.length} centro{availableTenants.length === 1 ? "" : "s"}</p>
-        </Card>
-        <Card>
-          <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Activos</p>
-          <p className="mt-1 text-3xl font-display font-semibold text-secondary-600">{activos}</p>
-          <p className="mt-1 text-xs text-neutral-600 font-body">Con acceso al sistema</p>
-        </Card>
-        <Card>
-          <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Inactivos</p>
-          <p className="mt-1 text-3xl font-display font-semibold text-danger-600">{inactivos}</p>
-          <p className="mt-1 text-xs text-neutral-600 font-body">Desactivados del sistema</p>
-        </Card>
+        <MetricCard
+          icon="users"
+          color="#00B1DB"
+          label="Total personal"
+          value={total}
+          description={`En ${availableTenants.length} centro${availableTenants.length === 1 ? "" : "s"}`}
+        />
+        <MetricCard
+          icon="check-circle"
+          color="#00C73D"
+          label="Activos"
+          value={activos}
+          description="Con acceso al sistema"
+        />
+        <MetricCard
+          icon="x-circle"
+          color="#DB473C"
+          label="Inactivos"
+          value={inactivos}
+          description="Desactivados del sistema"
+        />
       </div>
 
       <div className="flex items-center justify-between mb-3">
@@ -113,5 +124,36 @@ export function AdminDashboardPage() {
         </Card>
       )}
     </div>
+  );
+}
+
+// Tarjeta chica con icono, numero y descripcion. Se usa para las 3
+// metricas de arriba (total, activos, inactivos).
+interface MetricCardProps {
+  icon: IconName;
+  color: string;
+  label: string;
+  value: number;
+  description: string;
+}
+
+function MetricCard({ icon, color, label, value, description }: MetricCardProps) {
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">{label}</p>
+          <p className="mt-1 text-3xl font-display font-semibold text-neutral-900">{value}</p>
+          <p className="mt-1 text-xs text-neutral-600 font-body">{description}</p>
+        </div>
+        <div
+          className="h-10 w-10 rounded-md flex items-center justify-center shrink-0"
+          style={{ backgroundColor: `${color}1A`, color }}
+          aria-hidden
+        >
+          <Icon name={icon} size={22} />
+        </div>
+      </div>
+    </Card>
   );
 }

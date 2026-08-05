@@ -10,13 +10,18 @@ import { Dialog } from "@/components/ui/dialog";
 import { formatFecha } from "@sncv/shared";
 import { getApiErrorMessage } from "@/api/client";
 
+// Lista de personal de salud del administrador, con filtro por
+// estado (activo/inactivo) y busqueda por nombre, DNI o codigo.
 export function AdminPersonalPage() {
   const toast = useToast();
   const [activoFilter, setActivoFilter] = useState<"" | "true" | "false">("");
+  // target guarda a quien se va a desactivar mientras se confirma en el dialog
   const [target, setTarget] = useState<{ id: string; nombre: string } | null>(null);
   const [search, setSearch] = useState("")
   const trimmedSearch = search.trim()
 
+  // La busqueda solo se manda a la API si tiene al menos 2 caracteres,
+  // para no pegarle a la base de datos con cada tecla
   const { data, isLoading, isError, refetch } = usePersonal({
     ...(activoFilter ? { activo: activoFilter === "true" } : {}),
     ...(trimmedSearch.length >= 2 ? { q: trimmedSearch } : {}),

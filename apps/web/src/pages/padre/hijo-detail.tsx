@@ -12,6 +12,8 @@ import { Skeleton, EmptyState, ErrorState } from "@/components/ui/feedback";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/hooks/use-auth";
 
+// Las 3 pestanas del detalle: vacunas pendientes, historial de
+// aplicadas y agenda de proximas fechas
 type Tab = "vacunas" | "historial" | "agenda";
 
 const TABS: Array<{ key: Tab; label: string }> = [
@@ -32,12 +34,16 @@ const PENDIENTE_LABEL: Record<string, string> = {
   vencida: "Vencida",
 };
 
+// Detalle de un hijo especifico: datos basicos arriba y abajo las
+// 3 pestanas (vacunas, historial, agenda) con la info de su esquema.
 export function HijoDetailPage() {
   const params = useParams<{ id: string }>();
   const hijoId = typeof params.id === "string" ? params.id : "";
   const [tab, setTab] = useState<Tab>("vacunas");
   const { data: hijos, isLoading: isLoadingHijos, isError: isErrorHijos, refetch: refetchHijos } = useHijos();
   const { data, isLoading: isLoadingEsquema, isError: isErrorEsquema, refetch: refetchEsquema } = useEsquemaHijo(hijoId);
+  // No hay endpoint para traer un solo hijo, asi que se busca dentro
+  // de la lista completa que ya se pidio con useHijos()
   const hijo = hijos?.find((h) => h.id === hijoId);
   const { user } = useAuth();
   const navigate = useNavigate();

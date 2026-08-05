@@ -23,8 +23,13 @@ import { Skeleton, EmptyState } from "@/components/ui/feedback";
 import { useToast } from "@/components/ui/toast";
 import { getApiErrorMessage } from "@/api/client";
 
+// Los 3 pasos del flujo, en orden:
+// 1. identidad: el personal confirma quien es con su codigo de empleado
+// 2. buscar: se busca al nino que recibio la vacuna
+// 3. formulario: se elige la dosis pendiente y se guarda el registro
 type Step = "identidad" | "buscar" | "formulario";
 
+// Convierte el numero de dosis en un texto legible (1 -> "1ra dosis")
 function doseLabel(n: number): string {
   if (n === 1) return "1ra dosis";
   if (n === 2) return "2da dosis";
@@ -40,12 +45,14 @@ export function RegistrarVacunaPage() {
   const navigate = useNavigate();
   const toast = useToast();
 
+  // En que paso del flujo estamos y los datos que se van juntando en cada uno
   const [step, setStep] = useState<Step>("identidad");
   const [empleado, setEmpleado] = useState<EmpleadoVerificado | null>(null);
   const [infante, setInfante] = useState<InfanteBusqueda | null>(null);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
 
+  // Datos del formulario final (paso 3)
   const [carnetId, setCarnetId] = useState("");
   const [lote, setLote] = useState("");
   const [fechaAplicacion, setFechaAplicacion] = useState(todayISO());
@@ -60,6 +67,8 @@ export function RegistrarVacunaPage() {
     defaultValues: { codigoEmpleado: "" },
   });
 
+  // Paso 1: confirma el codigo de empleado contra el centro activo.
+  // Si es valido, pasamos al paso de busqueda del nino.
   const onVerificar = (values: VerificarEmpleadoInput) => {
     verificarEmpleado.mutate(values, {
       onSuccess: (data) => {
@@ -70,6 +79,8 @@ export function RegistrarVacunaPage() {
     });
   };
 
+  // Paso 2: guarda el nino elegido y limpia el formulario para
+  // que no queden datos de un registro anterior
   const onSeleccionarInfante = (item: InfanteBusqueda) => {
     setInfante(item);
     setCarnetId("");
@@ -78,6 +89,8 @@ export function RegistrarVacunaPage() {
     setStep("formulario");
   };
 
+  // Paso 3: manda el registro final a la API. carnetId identifica
+  // cual dosis pendiente del esquema del nino se esta aplicando.
   const onGuardar = () => {
     if (!empleado || !infante || !carnetId || !lote.trim() || !fechaAplicacion) {
       toast.error("Completa todos los campos");
@@ -100,6 +113,8 @@ export function RegistrarVacunaPage() {
     );
   };
 
+  // Retrocede un paso. Si volvemos de "buscar" a "identidad" hay que
+  // pedir el codigo de nuevo, por eso se limpia el empleado verificado.
   const goBack = () => {
     if (step === "formulario") {
       setStep("buscar");

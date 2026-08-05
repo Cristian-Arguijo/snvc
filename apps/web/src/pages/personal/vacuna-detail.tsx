@@ -22,6 +22,8 @@ import { useToast } from "@/components/ui/toast";
 import { getApiErrorMessage } from "@/api/client";
 import { Icon } from "@/components/ui/icon";
 
+// Detalle de una vacuna pendiente. Aca el personal revisa los datos
+// del paciente y decide si confirma (verifica) o rechaza el registro.
 export function VacunaDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -64,6 +66,7 @@ export function VacunaDetailPage() {
   const isPending = vacuna.estado === "pendiente_verificacion";
   const canAct = isPending;
 
+  // Confirma el registro: pasa a estado "aplicada" y queda en el historial
   const onVerificar = (values: VerificarVacunaInput) => {
     verificar.mutate(
       { id: vacuna.id, input: values },
@@ -79,6 +82,7 @@ export function VacunaDetailPage() {
     );
   };
 
+  // Rechaza el registro con un motivo obligatorio (queda guardado para el padre)
   const onRechazar = (values: RechazarVacunaInput) => {
     rechazar.mutate(
       { id: vacuna.id, input: values },
@@ -113,7 +117,7 @@ export function VacunaDetailPage() {
         <Card>
           <div className="flex items-start gap-3 mb-4">
             <div className="h-10 w-10 rounded-md bg-tint-cyan flex items-center justify-center shrink-0">
-              <Icon name="id" size={22} />
+              <Icon name="baby" size={22} />
             </div>
             <div>
               <CardTitle>Paciente</CardTitle>
@@ -133,7 +137,7 @@ export function VacunaDetailPage() {
         <Card>
           <div className="flex items-start gap-3 mb-4">
             <div className="h-10 w-10 rounded-md bg-tint-cyan flex items-center justify-center shrink-0">
-              <Icon name="chart" size={22} />
+              <Icon name="syringe" size={22} />
             </div>
             <div>
               <CardTitle>Vacuna</CardTitle>

@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 
+// Se muestra cuando el usuario esta logueado pero su rol no tiene
+// permiso para ver la pagina que intento abrir (ver RoleGuard)
 export function UnauthorizedPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-white p-6">

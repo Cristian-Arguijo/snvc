@@ -11,8 +11,12 @@ import { ROLES, type AuthSession } from "@sncv/shared";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/components/ui/toast";
 
+// El login tiene 3 formas de entrar: escaneando un QR, con numero
+// de identidad (padres) o con codigo de empleado (personal/admin).
 type LoginMethod = "identidad" | "qr" | "empleado";
 
+// Pantalla de inicio de sesion. Primero se elige el metodo de acceso
+// y recien ahi se muestra el formulario correspondiente.
 export function LoginPage() {
   const { setSession } = useAuth();
   const navigate = useNavigate();
@@ -20,6 +24,7 @@ export function LoginPage() {
   const toast = useToast();
   const [activeMethod, setActiveMethod] = useState<LoginMethod | null>(null);
 
+  // Guarda la sesion y redirige segun el rol del usuario que entro
   const onLoginSuccess = async (session: AuthSession) => {
     await setSession(session);
     toast.success("Sesión iniciada");

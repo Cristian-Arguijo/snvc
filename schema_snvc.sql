@@ -726,6 +726,7 @@ CREATE TABLE public.usuarios (
     contrasena_hash character varying(255) NOT NULL,
     activo boolean DEFAULT true NOT NULL,
     actualizado_en timestamp with time zone DEFAULT now(),
+    creado_en timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT usuarios_sexo_check CHECK ((sexo = ANY (ARRAY['M'::bpchar, 'F'::bpchar, 'O'::bpchar])))
 );
 

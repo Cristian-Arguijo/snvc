@@ -20,6 +20,8 @@ interface Centro {
   codigo: string;
 }
 
+// Reglas de validacion del formulario de nuevo personal. Cada campo
+// tiene su propio mensaje de error para mostrar debajo del input.
 const crearSchema = z.object({
   numeroIdentidad: z
     .string()
@@ -63,12 +65,14 @@ function formatCodigoEmpleado(value: string): string {
   return letters
 }
 
+// Formulario para que el administrador cree una cuenta nueva de
+// personal de salud (enfermera o enfermero) en uno de sus centros.
 export function AdminCrearPersonalPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const { status } = useAuth()
 
-
+  // Centros donde el admin puede crear personal (solo se piden si ya hay sesion)
   const centrosQuery = useQuery({
     queryKey: ["centros", "me"],
     queryFn: async () => {
@@ -111,6 +115,8 @@ export function AdminCrearPersonalPage() {
 
   useEffect(() => () => setServerError(null), []);
 
+  // Envia el formulario a la API. Si el backend responde con error
+  // (ej. codigo de empleado repetido) se muestra arriba del formulario.
   const onSubmit = (values: CrearForm) => {
     setServerError(null);
     crear.mutate(

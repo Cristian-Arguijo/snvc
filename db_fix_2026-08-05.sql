@@ -18,3 +18,10 @@ WHERE NOT EXISTS (
   SELECT 1 FROM public.usuarios_centros uc
   WHERE uc.usuario_id = ps.usuario_id AND uc.centro_salud_id = ps.centro_salud_id
 );
+
+-- 3) Nueva columna para saber cuando se creo cada cuenta. Antes no
+--    existia, por eso la columna "Creado" en el panel de admin
+--    siempre mostraba un guion. Las cuentas ya existentes quedan
+--    con la fecha de hoy (no hay forma de saber la fecha real).
+ALTER TABLE public.usuarios
+  ADD COLUMN IF NOT EXISTS creado_en timestamp with time zone DEFAULT now() NOT NULL;

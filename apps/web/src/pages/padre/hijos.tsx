@@ -6,12 +6,16 @@ import { Card } from "@/components/ui/card";
 import { Skeleton, EmptyState, ErrorState } from "@/components/ui/feedback";
 import { EstadoEsquemaBadge } from "@/components/ui/estado-badge";
 
+// Orden de prioridad para mostrar primero a los hijos que necesitan
+// atencion (atrasados primero, al dia al final)
 const ESTADO_ORDEN: Record<EstadoEsquema, number> = {
   atrasado: 0,
   pendiente: 1,
   al_dia: 2,
 };
 
+// Lista de hijos del padre/encargado logueado, ordenados por estado
+// del esquema de vacunacion.
 export function HijosPage() {
   const { activeTenant } = useTenant();
   const { data, isLoading, isError, refetch } = useHijos();

@@ -46,6 +46,8 @@ function formatTelefono(value: string): string {
 
 type Step = 1 | 2 | 3;
 
+// Guarda en que paso vamos y los datos que se acumulan de cada paso
+// (los 3 pasos juntos arman el body que se manda al registrar)
 interface State {
   step: Step;
   data: Partial<RegisterStep1Input & RegisterStep2Input & RegisterStep3Input>;
@@ -56,6 +58,8 @@ type Action =
   | { type: "back" }
   | { type: "goto"; step: Step };
 
+// Reducer del wizard de registro: avanza guardando lo que se lleno,
+// retrocede sin perder los datos ya cargados
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "next":
@@ -67,6 +71,9 @@ function reducer(state: State, action: Action): State {
   }
 }
 
+// Registro de un padre/encargado nuevo, en 3 pasos: datos
+// personales, contrasena y centro de salud. Al final se manda todo
+// junto y se pide el codigo OTP para activar la cuenta.
 export function RegisterPage() {
   const navigate = useNavigate();
   const toast = useToast();

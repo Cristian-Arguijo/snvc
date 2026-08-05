@@ -22,8 +22,12 @@ const PAGE_SIZE = 20;
 
 type ResultadoHistorial = typeof ESTADOS_VACUNA.APLICADA | typeof ESTADOS_VACUNA.RECHAZADA;
 
+// Lista de vacunas ya verificadas o rechazadas, para consulta y
+// auditoria. Se puede filtrar por resultado y por rango de fechas.
 export function HistorialPage() {
   const { activeTenant } = useTenant();
+  // El filtro "resultado" tambien se lee de la URL para poder
+  // llegar aca desde un link del dashboard (ej. ?resultado=verificada)
   const [searchParams, setSearchParams] = useSearchParams();
   const initialResultado = (searchParams.get("resultado") as string | null) === "verificada"
     ? ESTADOS_VACUNA.APLICADA
@@ -70,7 +74,7 @@ export function HistorialPage() {
         description="Vacunas verificadas o rechazadas por tu equipo."
         actions={
           <div className="flex items-center gap-2 px-3 h-9 rounded-md border border-neutral-300 bg-white">
-            <Icon name="chart" size={18} />
+            <Icon name="history" size={18} />
             <span className="text-sm font-body text-neutral-700">Historial</span>
           </div>
         }
