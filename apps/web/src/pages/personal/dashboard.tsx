@@ -6,6 +6,7 @@ import { Card, CardSubtitle, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
+import { Button } from "@/components/ui/button";
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -27,6 +28,12 @@ export function DashboardPage() {
           </div>
         }
       />
+
+      <div className="mb-6 md:mb-8">
+        <Link to="/vacunas/registrar">
+          <Button size="lg">+ Registrar vacuna aplicada</Button>
+        </Link>
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-5">
         <KpiCard

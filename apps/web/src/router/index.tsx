@@ -9,6 +9,7 @@ import { ForgotPasswordPage } from "@/pages/auth/forgot-password";
 import { DashboardPage } from "@/pages/personal/dashboard";
 import { VacunasPendientesPage } from "@/pages/personal/vacunas-pendientes";
 import { VacunaDetailPage } from "@/pages/personal/vacuna-detail";
+import { RegistrarVacunaPage } from "@/pages/personal/registrar-vacuna";
 import { HistorialPage } from "@/pages/personal/historial";
 import { UnauthorizedPage } from "@/pages/errors/unauthorized";
 import { NotFoundPage } from "@/pages/errors/not-found";
@@ -88,6 +89,14 @@ const router = createBrowserRouter([
         element: (
           <RoleGuard roles={[...PERSONAL_ROLES]}>
             <VacunasPendientesPage />
+          </RoleGuard>
+        ),
+      },
+      {
+        path: "vacunas/registrar",
+        element: (
+          <RoleGuard roles={[...PERSONAL_ROLES]}>
+            <RegistrarVacunaPage />
           </RoleGuard>
         ),
       },

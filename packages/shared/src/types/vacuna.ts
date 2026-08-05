@@ -55,11 +55,41 @@ export interface Vacuna {
   observaciones?: string | null;
   municipioAplicacionId?: number | null;
   centroAplicacionId?: number | null;
+  lote?: string | null;
   infante: InfanteResumen;         // objeto completo, no solo el id
   registradoPor?: UsuarioResumen | null;
   validadoPor?: UsuarioResumen | null;
   fechaValidacion?: string | null;
   centroAplicacion?: CentroResumen | null;
+}
+
+/** Personal de salud verificado para firmar un registro de vacunación */
+export interface EmpleadoVerificado {
+  id: string;
+  nombres: string;
+  apellidos: string;
+  codigoEmpleado: string;
+  centro: CentroResumen;
+}
+
+/** Resultado de búsqueda de infante para registrar una vacuna */
+export interface InfanteBusqueda {
+  id: string;
+  numeroIdentidad?: string | null;
+  nombres: string;
+  apellidos: string;
+  fechaNacimiento: string;
+  edad: string;
+}
+
+/** Dosis pendiente (no aplicada o rechazada) del esquema de un infante */
+export interface VacunaPendienteInfante {
+  carnetId: string;
+  vacunaId: number;
+  vacunaNombre: TipoVacuna;
+  numeroDosis: number;
+  estado: EstadoVacuna;
+  fechaProgramada?: string | null;
 }
 
 export interface VacunasPaginadas {

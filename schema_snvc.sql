@@ -169,7 +169,8 @@ CREATE TABLE public.carnet_vacunacion (
     municipio_aplicacion_id integer,
     observaciones text,
     centro_aplicacion_id integer,
-    actualizado_en timestamp with time zone DEFAULT now()
+    actualizado_en timestamp with time zone DEFAULT now(),
+    lote character varying(50)
 );
 
 

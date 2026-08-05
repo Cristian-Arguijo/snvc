@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { ROLES, type Rol } from "@sncv/shared";
+import type { Rol } from "@sncv/shared";
 import { useAuth } from "@/hooks/use-auth";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -63,6 +63,3 @@ export function RoleGuard({ roles, children }: RoleGuardProps) {
   }
   return <>{children}</>;
 }
-
-// Para Fase A: el personal de salud es el único rol con rutas internas
-export const FASE_A_ROLES = [ROLES.PERSONAL_VALIDACION, ROLES.PERSONAL_SALUD] as const;

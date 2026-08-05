@@ -7,6 +7,8 @@ import {
   historialFilterSchema,
   verificarVacunaSchema,
   rechazarVacunaSchema,
+  verificarEmpleadoSchema,
+  registrarVacunaAplicadaSchema,
 } from "@sncv/shared"
 
 export const vacunasRouter = Router()
@@ -16,7 +18,7 @@ const VACUNA_SELECT = `
      cv.id, cv.vacuna_id, cv.numero_dosis, cv.estado,
      cv.fecha_programada, cv.fecha_aplicada, cv.fecha_proxima_dosis,
      cv.motivo_rechazo, cv.observaciones, cv.municipio_aplicacion_id,
-     cv.centro_aplicacion_id, cv.fecha_validacion,
+     cv.centro_aplicacion_id, cv.fecha_validacion, cv.lote,
      vc.nombre AS vacuna_nombre,
      i.id AS infante_id, i.numero_identidad AS infante_numero_identidad,
      i.nombres AS infante_nombres, i.apellidos AS infante_apellidos,
@@ -51,6 +53,7 @@ function mapRowToVacuna(row: Record<string, unknown>) {
     municipioAplicacionId: row.municipio_aplicacion_id,
     centroAplicacionId: row.centro_aplicacion_id,
     fechaValidacion: row.fecha_validacion,
+    lote: row.lote,
     infante: {
       id: row.infante_id,
       numeroIdentidad: row.infante_numero_identidad,
@@ -220,6 +223,241 @@ vacunasRouter.get(
       const nextCursor = hasMore ? String(pageRows[pageRows.length - 1]!.id) : null
 
       res.json({ items: pageRows.map(mapRowToVacuna), nextCursor, total })
+    } catch (err) {
+      console.error(err)
+      res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
+    }
+  }
+)
+
+function calcularEdadDetallada(fechaNacimiento: string | Date): string {
+  const nacimiento = new Date(fechaNacimiento)
+  const ahora = new Date()
+  let years = ahora.getFullYear() - nacimiento.getFullYear()
+  let months = ahora.getMonth() - nacimiento.getMonth()
+  let days = ahora.getDate() - nacimiento.getDate()
+  if (days < 0) {
+    months -= 1
+    days += new Date(ahora.getFullYear(), ahora.getMonth(), 0).getDate()
+  }
+  if (months < 0) {
+    years -= 1
+    months += 12
+  }
+  if (years >= 1) {
+    return months > 0
+      ? `${years} ${years === 1 ? "año" : "años"}, ${months} ${months === 1 ? "mes" : "meses"}`
+      : `${years} ${years === 1 ? "año" : "años"}`
+  }
+  if (months >= 1) {
+    return days > 0
+      ? `${months} ${months === 1 ? "mes" : "meses"} y ${days} ${days === 1 ? "día" : "días"}`
+      : `${months} ${months === 1 ? "mes" : "meses"}`
+  }
+  return `${days} ${days === 1 ? "día" : "días"}`
+}
+
+// Verifica que un código de empleado corresponda a personal de salud activo
+// del centro actualmente activo. Se usa tanto para el paso de "verificación
+// de identidad" como para firmar el registro final de una vacuna aplicada.
+async function findEmpleadoActivo(codigoEmpleado: string, centroId: number) {
+  const result = await db.query(
+    `SELECT u.id, u.nombres, u.apellidos, ps.codigo_empleado,
+            cs.id AS centro_id, cs.nombre AS centro_nombre, cs.codigo AS centro_codigo
+     FROM usuarios u
+     JOIN personal_salud ps ON ps.usuario_id = u.id
+     JOIN centros_salud cs ON cs.id = ps.centro_salud_id
+     WHERE ps.codigo_empleado = $1 AND ps.centro_salud_id = $2 AND u.activo = true`,
+    [codigoEmpleado, centroId]
+  )
+  return result.rows[0] ?? null
+}
+
+function mapEmpleado(row: Record<string, unknown>) {
+  return {
+    id: row.id,
+    nombres: row.nombres,
+    apellidos: row.apellidos,
+    codigoEmpleado: row.codigo_empleado,
+    centro: { id: row.centro_id, nombre: row.centro_nombre, codigo: row.centro_codigo },
+  }
+}
+
+vacunasRouter.post(
+  "/verificar-empleado",
+  requireAuth,
+  requireRole("personal_salud"),
+  requireTenant,
+  async (req: AuthRequest, res) => {
+    const parsed = verificarEmpleadoSchema.safeParse(req.body)
+    if (!parsed.success) {
+      res.status(400).json({
+        error: { code: "invalid_body", message: "Datos inválidos", details: parsed.error.flatten() },
+      })
+      return
+    }
+
+    try {
+      const empleado = await findEmpleadoActivo(parsed.data.codigoEmpleado, req.centroId!)
+      if (!empleado) {
+        res.status(404).json({
+          error: { code: "not_found", message: "No encontramos personal activo con ese código en este centro" },
+        })
+        return
+      }
+      res.json(mapEmpleado(empleado))
+    } catch (err) {
+      console.error(err)
+      res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
+    }
+  }
+)
+
+vacunasRouter.get(
+  "/buscar-infante",
+  requireAuth,
+  requireRole("personal_salud"),
+  requireTenant,
+  async (req: AuthRequest, res) => {
+    const q = typeof req.query.q === "string" ? req.query.q.trim() : ""
+    if (q.length < 2) {
+      res.json({ items: [] })
+      return
+    }
+
+    try {
+      const result = await db.query(
+        `SELECT i.id, i.numero_identidad, i.nombres, i.apellidos, i.fecha_nacimiento
+         FROM infantes i
+         JOIN infantes_centros ic ON ic.infante_id = i.id
+         WHERE ic.centro_salud_id = $1 AND ic.estado = 'aceptada' AND i.activo = true
+           AND (i.numero_identidad ILIKE $2 OR (i.nombres || ' ' || i.apellidos) ILIKE $2)
+         ORDER BY i.nombres ASC, i.apellidos ASC
+         LIMIT 10`,
+        [req.centroId, `%${q}%`]
+      )
+
+      res.json({
+        items: result.rows.map((row) => ({
+          id: row.id,
+          numeroIdentidad: row.numero_identidad,
+          nombres: row.nombres,
+          apellidos: row.apellidos,
+          fechaNacimiento: row.fecha_nacimiento,
+          edad: calcularEdadDetallada(row.fecha_nacimiento),
+        })),
+      })
+    } catch (err) {
+      console.error(err)
+      res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
+    }
+  }
+)
+
+vacunasRouter.get(
+  "/infante/:infanteId/pendientes",
+  requireAuth,
+  requireRole("personal_salud"),
+  requireTenant,
+  async (req: AuthRequest, res) => {
+    const { infanteId } = req.params
+
+    try {
+      const vinculo = await db.query(
+        `SELECT 1 FROM infantes_centros
+         WHERE infante_id = $1 AND centro_salud_id = $2 AND estado = 'aceptada'`,
+        [infanteId, req.centroId]
+      )
+      if (vinculo.rowCount === 0) {
+        res.status(404).json({ error: { code: "not_found", message: "Infante no encontrado en este centro" } })
+        return
+      }
+
+      const result = await db.query(
+        `SELECT cv.id AS carnet_id, cv.vacuna_id, cv.numero_dosis, cv.estado, cv.fecha_programada,
+                vc.nombre AS vacuna_nombre
+         FROM carnet_vacunacion cv
+         JOIN vacunas_catalogo vc ON vc.id = cv.vacuna_id
+         WHERE cv.infante_id = $1 AND cv.estado IN ('no_aplicada', 'rechazada')
+         ORDER BY cv.fecha_programada ASC NULLS LAST, cv.id ASC`,
+        [infanteId]
+      )
+
+      res.json({
+        items: result.rows.map((row) => ({
+          carnetId: String(row.carnet_id),
+          vacunaId: row.vacuna_id,
+          vacunaNombre: row.vacuna_nombre,
+          numeroDosis: row.numero_dosis,
+          estado: row.estado,
+          fechaProgramada: row.fecha_programada,
+        })),
+      })
+    } catch (err) {
+      console.error(err)
+      res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
+    }
+  }
+)
+
+vacunasRouter.post(
+  "/registrar",
+  requireAuth,
+  requireRole("personal_salud"),
+  requireTenant,
+  async (req: AuthRequest, res) => {
+    const parsed = registrarVacunaAplicadaSchema.safeParse(req.body)
+    if (!parsed.success) {
+      res.status(400).json({
+        error: { code: "invalid_body", message: "Datos inválidos", details: parsed.error.flatten() },
+      })
+      return
+    }
+    const { codigoEmpleado, carnetId, lote, fechaAplicacion } = parsed.data
+
+    try {
+      const empleado = await findEmpleadoActivo(codigoEmpleado, req.centroId!)
+      if (!empleado) {
+        res.status(401).json({
+          error: { code: "unauthenticated", message: "Código de empleado inválido para este centro" },
+        })
+        return
+      }
+
+      const vinculado = await db.query(
+        `SELECT 1
+         FROM carnet_vacunacion cv
+         JOIN infantes_centros ic ON ic.infante_id = cv.infante_id
+         WHERE cv.id = $1 AND ic.centro_salud_id = $2 AND ic.estado = 'aceptada'`,
+        [carnetId, req.centroId]
+      )
+      if (vinculado.rowCount === 0) {
+        res.status(404).json({ error: { code: "not_found", message: "Vacuna no encontrada en este centro" } })
+        return
+      }
+
+      const updateResult = await db.query(
+        `UPDATE carnet_vacunacion
+         SET estado = 'pendiente_verificacion',
+             fecha_aplicada = $1,
+             lote = $2,
+             registrado_por = $3,
+             centro_aplicacion_id = $4,
+             motivo_rechazo = NULL
+         WHERE id = $5 AND estado IN ('no_aplicada', 'rechazada')
+         RETURNING id`,
+        [fechaAplicacion, lote, empleado.id, req.centroId, carnetId]
+      )
+
+      if (updateResult.rows.length === 0) {
+        res.status(409).json({
+          error: { code: "invalid_state", message: "Esta vacuna ya fue registrada por alguien más" },
+        })
+        return
+      }
+
+      const result = await db.query(`${VACUNA_SELECT} WHERE cv.id = $1`, [carnetId])
+      res.status(201).json(mapRowToVacuna(result.rows[0]))
     } catch (err) {
       console.error(err)
       res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
