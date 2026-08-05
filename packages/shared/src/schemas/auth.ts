@@ -110,9 +110,46 @@ export type LoginIdentidadInput = z.infer<typeof loginIdentidadSchema>;
 
 /** Login por código de empleado (personal/admin) */
 export const loginEmpleadoSchema = z.object({
-  codigoEmpleado: z.string().min(1, "Ingresa tu código de empleado"),
+  codigoEmpleado: z
+    .string()
+    .regex(/^[A-Z]{3}-\d{3}$/, "Formato: XXX-NNN (ej. ENF-001)"),
   centroSaludId: z.string().min(1, "Selecciona un centro de salud"),
   password: z.string().min(8, "Mínimo 8 caracteres"),
 });
 
 export type LoginEmpleadoInput = z.infer<typeof loginEmpleadoSchema>;
+
+// ───── Recuperar contraseña (código de 6 dígitos, sin correo real) ─────
+
+/** Paso 1: solicitar el código de recuperación */
+export const forgotPasswordSchema = z.discriminatedUnion("tipo", [
+  z.object({
+    tipo: z.literal("identidad"),
+    numeroIdentidad: z.string().regex(/^\d{4}-\d{4}-\d{5}$/, "Formato: 0801-1990-12345"),
+  }),
+  z.object({
+    tipo: z.literal("empleado"),
+    codigoEmpleado: z.string().regex(/^[A-Z]{3}-\d{3}$/, "Formato: XXX-NNN (ej. ENF-001)"),
+    centroSaludId: z.string().min(1, "Selecciona un centro de salud"),
+  }),
+]);
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/** Paso 2: canjear el código por una contraseña nueva */
+export const resetPasswordSchema = z
+  .object({
+    userId: z.string().min(1, "ID de usuario requerido"),
+    codigo: z
+      .string()
+      .length(6, "El código tiene 6 dígitos")
+      .regex(/^\d{6}$/, "Solo dígitos"),
+    password: z.string().min(8, "Mínimo 8 caracteres"),
+    confirmPassword: z.string().min(8, "Mínimo 8 caracteres"),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: "Las contraseñas no coinciden",
+    path: ["confirmPassword"],
+  });
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

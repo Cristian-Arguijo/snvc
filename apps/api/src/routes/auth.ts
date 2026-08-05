@@ -481,3 +481,101 @@ authRouter.post("/refresh", async (req, res) => {
     res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
   }
 })
+
+// POST /api/auth/forgot-password
+authRouter.post("/forgot-password", async (req, res) => {
+  try {
+    const { tipo, numeroIdentidad, codigoEmpleado, centroSaludId } = req.body
+
+    let user: { id: string; telefono?: string } | null = null
+
+    if (tipo === "identidad") {
+      const result = await db.query(
+        `SELECT id FROM usuarios
+         WHERE numero_identidad = $1 AND rol = 'padre_encargado' AND activo = true`,
+        [numeroIdentidad]
+      )
+      user = result.rows[0] ?? null
+    } else if (tipo === "empleado") {
+      const result = await db.query(
+        `SELECT u.id FROM usuarios u
+         JOIN personal_salud ps ON ps.usuario_id = u.id
+         WHERE ps.codigo_empleado = $1 AND ps.centro_salud_id = $2 AND u.activo = true`,
+        [codigoEmpleado, centroSaludId]
+      )
+      user = result.rows[0] ?? null
+    }
+
+    if (!user) {
+      res.status(404).json({
+        error: { code: "not_found", message: "No encontramos una cuenta con esos datos" }
+      })
+      return
+    }
+
+    const codigo = Math.floor(100000 + Math.random() * 900000).toString()
+    const codigoHash = await bcrypt.hash(codigo, 10)
+    await db.query(
+      `INSERT INTO password_reset_tokens (usuario_id, codigo_hash, expira_en, usado, intentos, max_intentos)
+       VALUES ($1, $2, NOW() + INTERVAL '15 minutes', false, 0, 5)`,
+      [user.id, codigoHash]
+    )
+
+    // En dev, se loguea el código en vez de enviarlo por correo/SMS.
+    console.log(`🔑 Código de recuperación de contraseña para usuario ${user.id}: ${codigo}`)
+
+    res.status(201).json({ userId: user.id })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
+  }
+})
+
+// POST /api/auth/reset-password
+authRouter.post("/reset-password", async (req, res) => {
+  try {
+    const { userId, codigo, password } = req.body
+
+    if (!userId || !codigo || !password) {
+      res.status(400).json({ error: { code: "invalid_body", message: "Faltan datos" } })
+      return
+    }
+
+    const result = await db.query(
+      `SELECT id, codigo_hash, intentos, max_intentos
+       FROM password_reset_tokens
+       WHERE usuario_id = $1 AND usado = false AND expira_en > NOW()
+       ORDER BY creado_en DESC LIMIT 1`,
+      [userId]
+    )
+    const tokenRow = result.rows[0]
+
+    if (!tokenRow) {
+      res.status(401).json({
+        error: { code: "expired", message: "Código expirado o ya usado. Solicita uno nuevo." }
+      })
+      return
+    }
+
+    if (tokenRow.intentos >= tokenRow.max_intentos) {
+      res.status(429).json({ error: { code: "too_many_attempts", message: "Demasiados intentos" } })
+      return
+    }
+
+    const valid = await bcrypt.compare(codigo, tokenRow.codigo_hash)
+    if (!valid) {
+      await db.query(`UPDATE password_reset_tokens SET intentos = intentos + 1 WHERE id = $1`, [tokenRow.id])
+      res.status(401).json({ error: { code: "invalid_code", message: "Código inválido" } })
+      return
+    }
+
+    const nuevoHash = await bcrypt.hash(password, 10)
+    await db.query(`UPDATE usuarios SET contrasena_hash = $1 WHERE id = $2`, [nuevoHash, userId])
+    await db.query(`UPDATE password_reset_tokens SET usado = true WHERE id = $1`, [tokenRow.id])
+
+    res.json({ ok: true })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
+  }
+})

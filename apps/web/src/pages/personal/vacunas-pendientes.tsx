@@ -28,7 +28,7 @@ function isTipoVacuna(v: string): v is TipoVacuna {
 
 export function VacunasPendientesPage() {
   const { activeTenant } = useTenant();
-  const [tipoVacuna, setTipoVacuna] = useState("");
+  const [vacunaNombre, setVacunaNombre] = useState("");
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 200);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -37,11 +37,11 @@ export function VacunasPendientesPage() {
   const filter = useMemo(
     () => ({
       estado: "pendiente_verificacion" as const,
-      vacunaNombre: isTipoVacuna(tipoVacuna) ? tipoVacuna : undefined,
+      vacunaNombre: isTipoVacuna(vacunaNombre) ? vacunaNombre : undefined,
       cursor: cursor ?? undefined,
       limit: PAGE_SIZE,
     }),
-    [tipoVacuna, cursor],
+    [vacunaNombre, cursor],
   );
 
   const { data, isLoading, isError, refetch } = useVacunas(filter);
@@ -62,10 +62,10 @@ export function VacunasPendientesPage() {
   const resetCursor = () => setCursor(null);
   const clearFilters = () => {
     setSearch("");
-    setTipoVacuna("");
+    setVacunaNombre("");
     resetCursor();
   };
-  const activeFilterCount = tipoVacuna ? 1 : 0;
+  const activeFilterCount = vacunaNombre ? 1 : 0;
 
   return (
     <div>
@@ -97,9 +97,9 @@ export function VacunasPendientesPage() {
           <div className="col-span-3">
             <Select
               label="Tipo de vacuna"
-              value={tipoVacuna}
+              value={vacunaNombre}
               onChange={(v) => {
-                setTipoVacuna(v);
+                setVacunaNombre(v);
                 resetCursor();
               }}
               options={[{ value: "", label: "Todos" }, ...TIPOS_VACUNA.map((t) => ({ value: t, label: t }))]}
@@ -165,9 +165,9 @@ export function VacunasPendientesPage() {
         <div className="space-y-4">
           <Select
             label="Tipo de vacuna"
-            value={tipoVacuna}
+            value={vacunaNombre}
             onChange={(v) => {
-              setTipoVacuna(v);
+              setVacunaNombre(v);
               resetCursor();
             }}
             options={[{ value: "", label: "Todos" }, ...TIPOS_VACUNA.map((t) => ({ value: t, label: t }))]}

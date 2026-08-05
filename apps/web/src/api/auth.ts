@@ -8,6 +8,8 @@ import type {
   RegisterStep1Input,
   RegisterStep2Input,
   RegisterStep3Input,
+  ForgotPasswordInput,
+  ResetPasswordInput,
   User,
 } from "@sncv/shared";
 
@@ -73,4 +75,22 @@ export async function refreshRequest(): Promise<{ token: string; expiresAt: stri
 export async function fetchMe(): Promise<User> {
   const { data } = await apiClient.get<{ user: User }>("/auth/me");
   return data.user;
+}
+
+export async function forgotPasswordRequest(
+  input: ForgotPasswordInput,
+): Promise<{ userId: string }> {
+  const { data } = await apiClient.post<{ userId: string }>("/auth/forgot-password", input);
+  return data;
+}
+
+export async function resetPasswordRequest(
+  input: ResetPasswordInput,
+): Promise<{ ok: true }> {
+  const { data } = await apiClient.post<{ ok: true }>("/auth/reset-password", {
+    userId: input.userId,
+    codigo: input.codigo,
+    password: input.password,
+  });
+  return data;
 }

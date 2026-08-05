@@ -32,6 +32,17 @@ function useCentros() {
   });
 }
 
+function formatCodigoEmpleado(value: string): string {
+  // Convertir a mayúsculas, eliminar no-alfanuméricos
+  const cleaned = value.toUpperCase().replace(/[^A-Z0-9]/g, "")
+  // Tomar máximo 3 letras + 3 números
+  const letters = cleaned.slice(0, 3).replace(/[^A-Z]/g, "")
+  const numbers = cleaned.slice(3, 6).replace(/[^0-9]/g, "")
+  // Aplicar formato XXX-NNN
+  if (numbers.length > 0) return `${letters}-${numbers}`
+  return letters
+}
+
 interface LoginCodeFormProps {
   onSuccess: (session: AuthSession) => void | Promise<void>;
   onForgotPassword?: () => void;
@@ -83,14 +94,19 @@ export function LoginCodeForm({ onSuccess, onForgotPassword }: LoginCodeFormProp
         </label>
         <Input
           id="codigoEmpleado"
-          placeholder="ENF-2026-"
+          placeholder="ENF-001"
           autoCapitalize="characters"
           autoComplete="off"
+          value={watch("codigoEmpleado") ?? ""}
+          {...register("codigoEmpleado", {
+            onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+              const formatted = formatCodigoEmpleado(e.target.value)
+              setValue("codigoEmpleado", formatted, { shouldValidate: true })
+            },
+          })}
           error={errors.codigoEmpleado?.message}
           fullWidth
-          className="text-center"
-          {...register("codigoEmpleado")}
-        />
+          className="text-center" />
       </div>
 
       <div className="mb-2">
@@ -126,6 +142,25 @@ export function LoginCodeForm({ onSuccess, onForgotPassword }: LoginCodeFormProp
           id="password"
           type="password"
           placeholder="********"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          fullWidth
+          className="text-center"
+          {...register("password")}
+        />
+      </div>
+
+      <div className="mb-2">
+        <label
+          htmlFor="password-code"
+          className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2"
+        >
+          Contraseña
+        </label>
+        <Input
+          id="password-code"
+          type="password"
+          placeholder="Ingrese su contraseña"
           autoComplete="current-password"
           error={errors.password?.message}
           fullWidth
