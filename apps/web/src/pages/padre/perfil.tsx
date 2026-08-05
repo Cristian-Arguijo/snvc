@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "@/i18n/i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { useTenant } from "@/hooks/use-tenant";
 import { Card, CardSubtitle, CardTitle } from "@/components/ui/card";
@@ -7,6 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { ROLES_LABELS} from "@sncv/shared";
 
 export function PerfilPage() {
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const { activeTenant } = useTenant();
   const navigate = useNavigate();
@@ -24,16 +26,16 @@ export function PerfilPage() {
     <div>
       <div className="mb-3 md:hidden">
         <Link to="/hijos" className="text-sm text-primary-600 font-body font-medium hover:underline">
-          ← Mis hijos
+          ← {t("parent.title_my_children", "My children")}
         </Link>
       </div>
 
       <header className="mb-4 md:mb-6">
         <h1 className="font-display text-2xl md:text-3xl font-semibold text-neutral-900 leading-tight">
-          Mi perfil
+          {t("parent.profile.title", "My profile")}
         </h1>
         <p className="mt-1 text-sm text-neutral-600 font-body">
-          Datos de tu cuenta y del centro activo.
+          {t("parent.profile.description", "Your account and active center details.")}
         </p>
       </header>
 
@@ -57,8 +59,8 @@ export function PerfilPage() {
       </Card>
 
       <Card className="mb-4">
-        <CardTitle>Centro activo</CardTitle>
-        <CardSubtitle>El centro donde están registrados tus hijos.</CardSubtitle>
+        <CardTitle>{t("parent.profile.active_center_title", "Active center")}</CardTitle>
+        <CardSubtitle>{t("parent.profile.active_center_subtitle", "The center where your children are registered.")}</CardSubtitle>
         <p className="mt-3 text-base font-display font-semibold text-neutral-900">
           {activeTenant?.nombre ?? "—"}
         </p>
@@ -70,15 +72,15 @@ export function PerfilPage() {
       </Card>
 
       <Card>
-        <CardTitle>Sesión</CardTitle>
-        <CardSubtitle>Cerrar tu sesión en este dispositivo.</CardSubtitle>
+        <CardTitle>{t("parent.profile.session_title", "Session")}</CardTitle>
+        <CardSubtitle>{t("parent.profile.session_subtitle", "Sign out from this device.")}</CardSubtitle>
         <Button
           variant="danger"
           className="mt-4"
           onClick={onLogout}
           fullWidth
         >
-          Cerrar sesión
+          {t("parent.profile.logout", "Sign out")}
         </Button>
       </Card>
     </div>

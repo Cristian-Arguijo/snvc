@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Logo } from "@/components/ui/logo";
+import { useTranslation } from "@/i18n/i18n";
 
 type Tipo = "identidad" | "empleado";
 type Step = "solicitar" | "canjear";
@@ -44,6 +45,7 @@ function formatCodigoEmpleado(value: string): string {
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
   const toast = useToast();
+  const { t } = useTranslation();
   const centrosQuery = useCentrosPublicos();
 
   const [step, setStep] = useState<Step>("solicitar");
@@ -64,7 +66,7 @@ export function ForgotPasswordPage() {
     onSuccess: ({ userId: id }) => {
       setUserId(id);
       setStep("canjear");
-      toast.success("Código generado. Revisa la consola del backend.");
+      toast.success(t("forgotPassword.generated", "Código generado. Revisa la consola del backend."));
     },
     onError: (err) => toast.error(getApiErrorMessage(err, "No encontramos esa cuenta")),
   });
@@ -72,10 +74,10 @@ export function ForgotPasswordPage() {
   const canjearMutation = useMutation({
     mutationFn: resetPasswordRequest,
     onSuccess: () => {
-      toast.success("Contraseña actualizada. Ya puedes iniciar sesión.");
+      toast.success(t("forgotPassword.updated", "Contraseña actualizada. Ya puedes iniciar sesión."));
       navigate("/login", { replace: true });
     },
-    onError: (err) => toast.error(getApiErrorMessage(err, "No se pudo actualizar la contraseña")),
+    onError: (err) => toast.error(getApiErrorMessage(err, t("forgotPassword.update_error", "No se pudo actualizar la contraseña"))),
   });
 
   const onSubmitStep1 = (e: React.FormEvent) => {
@@ -131,15 +133,9 @@ export function ForgotPasswordPage() {
         <div className="card-surface p-8">
           {step === "solicitar" ? (
             <>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-600 mb-2">
-                Recuperar acceso
-              </p>
-              <h1 className="font-display text-2xl font-semibold text-neutral-900">
-                Olvidé mi contraseña
-              </h1>
-              <p className="mt-1 text-sm text-neutral-600 font-body">
-                Te generaremos un código de un solo uso para crear una contraseña nueva.
-              </p>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-600 mb-2">{t("forgotPassword.small", "Recuperar acceso")}</p>
+              <h1 className="font-display text-2xl font-semibold text-neutral-900">{t("forgotPassword.title", "Olvidé mi contraseña")}</h1>
+              <p className="mt-1 text-sm text-neutral-600 font-body">{t("forgotPassword.desc", "Te generaremos un código de un solo uso para crear una contraseña nueva.")}</p>
 
               <div className="mt-5 flex gap-2">
                 <button
@@ -147,14 +143,14 @@ export function ForgotPasswordPage() {
                   onClick={() => setTipo("identidad")}
                   className={`flex-1 h-10 rounded-md border text-sm font-body font-medium ${tipo === "identidad" ? "border-primary-600 bg-primary-50 text-primary-700" : "border-neutral-300 text-neutral-700"}`}
                 >
-                  Soy padre/encargado
+                  {t("forgotPassword.type_parent", "Soy padre/encargado")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setTipo("empleado")}
                   className={`flex-1 h-10 rounded-md border text-sm font-body font-medium ${tipo === "empleado" ? "border-primary-600 bg-primary-50 text-primary-700" : "border-neutral-300 text-neutral-700"}`}
                 >
-                  Soy personal/admin
+                  {t("forgotPassword.type_staff", "Soy personal/admin")}
                 </button>
               </div>
 
@@ -162,7 +158,7 @@ export function ForgotPasswordPage() {
                 {tipo === "identidad" ? (
                   <div className="mb-4">
                     <label htmlFor="fp-identidad" className="block text-sm font-body font-medium text-neutral-700 mb-2">
-                      Número de identidad
+{t("forgotPassword.labels.identity", "Número de identidad")}
                     </label>
                     <Input
                       id="fp-identidad"
@@ -177,7 +173,7 @@ export function ForgotPasswordPage() {
                   <>
                     <div className="mb-4">
                       <label htmlFor="fp-codigo" className="block text-sm font-body font-medium text-neutral-700 mb-2">
-                        Código de empleado
+                        {t("forgotPassword.labels.employee_code", "Código de empleado")}
                       </label>
                       <Input
                         id="fp-codigo"
@@ -191,13 +187,13 @@ export function ForgotPasswordPage() {
                     </div>
                     <div className="mb-4">
                       <label htmlFor="fp-centro" className="block text-sm font-body font-medium text-neutral-700 mb-2">
-                        Centro de salud
+                        {t("forgotPassword.labels.center", "Centro de salud")}
                       </label>
                       <Select
                         value={centroSaludId}
                         onChange={setCentroSaludId}
                         options={opcionesCentros}
-                        placeholder={centrosQuery.isLoading ? "Cargando centros..." : "Selecciona un centro"}
+                        placeholder={centrosQuery.isLoading ? t("login.center.loading", "Cargando centros...") : t("login.center.placeholder", "Selecciona un centro")}
                         fullWidth
                         disabled={centrosQuery.isLoading}
                       />
@@ -214,17 +210,13 @@ export function ForgotPasswordPage() {
             </>
           ) : (
             <>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-600 mb-2">
-                Paso 2 de 2
-              </p>
-              <h1 className="font-display text-2xl font-semibold text-neutral-900">
-                Ingresa tu código y elige una contraseña nueva
-              </h1>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-600 mb-2">{t("forgotPassword.step2_small", "Paso 2 de 2")}</p>
+              <h1 className="font-display text-2xl font-semibold text-neutral-900">{t("forgotPassword.step2_title", "Ingresa tu código y elige una contraseña nueva")}</h1>
 
               <form onSubmit={onSubmitStep2} className="mt-5" noValidate>
                 <div className="mb-4">
                   <label htmlFor="rp-codigo" className="block text-sm font-body font-medium text-neutral-700 mb-2">
-                    Código de 6 dígitos
+                    {t("forgotPassword.labels.code", "Código de 6 dígitos")}
                   </label>
                   <Input
                     id="rp-codigo"
@@ -242,7 +234,7 @@ export function ForgotPasswordPage() {
 
                 <div className="mb-4">
                   <label htmlFor="rp-password" className="block text-sm font-body font-medium text-neutral-700 mb-2">
-                    Contraseña nueva
+                    {t("forgotPassword.labels.new_password", "Contraseña nueva")}
                   </label>
                   <Input
                     id="rp-password"
@@ -257,7 +249,7 @@ export function ForgotPasswordPage() {
 
                 <div className="mb-2">
                   <label htmlFor="rp-confirm" className="block text-sm font-body font-medium text-neutral-700 mb-2">
-                    Confirmar contraseña
+                    {t("forgotPassword.labels.confirm_password", "Confirmar contraseña")}
                   </label>
                   <Input
                     id="rp-confirm"
@@ -271,7 +263,7 @@ export function ForgotPasswordPage() {
                 </div>
 
                 <Button type="submit" loading={canjearMutation.isPending} fullWidth size="lg" className="mt-4">
-                  Actualizar contraseña
+                  {t("forgotPassword.actions.update_password", "Actualizar contraseña")}
                 </Button>
 
                 <button
@@ -279,7 +271,7 @@ export function ForgotPasswordPage() {
                   onClick={() => setStep("solicitar")}
                   className="mt-3 w-full text-center text-sm text-primary-600 font-body font-medium hover:underline"
                 >
-                  ← Solicitar un código nuevo
+                  {t("forgotPassword.actions.request_new", "← Solicitar un código nuevo")}
                 </button>
 
                 <div className="mt-4 p-3 rounded-md border border-neutral-300 bg-tint-cyan">
@@ -294,7 +286,7 @@ export function ForgotPasswordPage() {
 
           <p className="mt-6 text-center text-sm text-neutral-600 font-body">
             <Link to="/login" className="text-primary-600 font-medium hover:underline">
-              ← Volver a iniciar sesión
+              {t("forgotPassword.back_to_login", "← Volver a iniciar sesión")}
             </Link>
           </p>
         </div>

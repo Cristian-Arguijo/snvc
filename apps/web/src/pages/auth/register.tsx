@@ -1,5 +1,6 @@
 import { useReducer, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "@/i18n/i18n";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -70,6 +71,7 @@ function reducer(state: State, action: Action): State {
 export function RegisterPage() {
   const navigate = useNavigate();
   const toast = useToast();
+  const { t } = useTranslation();
   const [state, dispatch] = useReducer(reducer, { step: 1, data: {} });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const centrosQuery = useCentros();
@@ -81,7 +83,7 @@ export function RegisterPage() {
   const mutation = useMutation({
     mutationFn: registerRequest,
     onSuccess: (data) => {
-      toast.success("Te enviamos un código de verificación");
+      toast.success(t("register.success_toast", "Te enviamos un código de verificación"));
       navigate("/verify-otp", {
         replace: true,
         state: { userId: data.userId }
@@ -96,12 +98,7 @@ export function RegisterPage() {
 
   return (
     <div className="min-h-screen flex bg-white relative">
-      <button
-        type="button"
-        onClick={() => navigate("/login", { replace: true })}
-        aria-label="Volver al inicio de sesión"
-        className="absolute top-5 left-5 z-10 h-11 w-11 flex items-center justify-center text-danger-600 hover:bg-neutral-100 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
-      >
+      <button type="button" onClick={() => navigate("/login", { replace: true })} aria-label={t("common.back", "Volver")} className="absolute top-5 left-5 z-10 h-11 w-11 flex items-center justify-center text-danger-600 hover:bg-neutral-100 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600">
         <svg
           width="24"
           height="24"
@@ -123,10 +120,12 @@ export function RegisterPage() {
             <Logo width={120} />
           </div>
 
-          <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-600 mb-2">Registro</p>
-          <h1 className="font-display text-3xl font-semibold text-primary-600 leading-tight">Crear cuenta</h1>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-600 mb-2">{t("register.small", "Registro")}</p>
+          <h1 className="font-display text-3xl font-semibold text-primary-600 leading-tight">{t("register.title", "Crear cuenta")}</h1>
           <p className="mt-2 text-sm text-neutral-600 font-body">
-            Paso {state.step} de 3 · {stepTitle(state.step)}
+            {t("register.step_progress", "Paso {step} de 3 · {title}")
+              .replace("{step}", String(state.step))
+              .replace("{title}", t(`register.step_titles.${state.step}`, stepTitle(state.step)))}
           </p>
 
           <Stepper currentStep={state.step} />
@@ -153,9 +152,9 @@ export function RegisterPage() {
           </div>
 
           <p className="mt-6 text-sm text-neutral-700 font-body text-center">
-            ¿Ya tienes cuenta?{" "}
+            {t("register.already", "¿Ya tienes cuenta?\nInicia sesión").split("\n")[0]} {" "}
             <Link to="/login" className="text-primary-600 font-medium hover:underline">
-              Inicia sesión
+              {t("register.already", "¿Ya tienes cuenta?\nInicia sesión").split("\n")[1]}
             </Link>
           </p>
         </div>
@@ -169,10 +168,11 @@ function stepTitle(step: Step): string {
 }
 
 function Stepper({ currentStep }: { currentStep: Step }) {
+  const { t } = useTranslation();
   const labels: Array<{ step: Step; title: string }> = [
-    { step: 1, title: "Datos" },
-    { step: 2, title: "Contraseña" },
-    { step: 3, title: "Rol y centro" },
+    { step: 1, title: t("register.stepper.1", "Datos") },
+    { step: 2, title: t("register.stepper.2", "Contraseña") },
+    { step: 3, title: t("register.stepper.3", "Rol y centro") },
   ];
   return (
     <ol className="mt-6 flex items-center gap-2">
@@ -214,6 +214,7 @@ function Step1({
   onNext: (d: RegisterStep1Input) => void;
   initial: Partial<RegisterStep1Input>;
 }) {
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -234,69 +235,31 @@ function Step1({
 
   return (
     <form onSubmit={handleSubmit(onNext)} className="space-y-4" noValidate>
-      <Input
-        label="Número de identidad"
-        placeholder="0801-1990-12345"
-        value={watch("numeroIdentidad") ?? ""}
-        {...register("numeroIdentidad", {
+      <Input label={t("register.labels.identity", "Número de identidad")} placeholder={t("register.labels.identity_placeholder", "0801-1990-12345")} value={watch("numeroIdentidad") ?? ""} {...register("numeroIdentidad", {
           onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
             const formatted = formatIdentidad(e.target.value)
             setValue("numeroIdentidad", formatted, { shouldValidate: true })
           },
-        })}
-        error={errors.numeroIdentidad?.message}
-      />
-      <Input
-        label="Nombres"
-        {...register("nombres")}
-        error={errors.nombres?.message}
-      />
-      <Input
-        label="Apellidos"
-        {...register("apellidos")}
-        error={errors.apellidos?.message}
-      />
-      <Input
-        label="Teléfono"
-        placeholder="9999-9999"
-        value={watch("telefono") ?? ""}
-        {...register("telefono", {
+        })} error={errors.numeroIdentidad?.message} />
+      <Input label={t("register.labels.names", "Nombres")} {...register("nombres")} error={errors.nombres?.message} />
+      <Input label={t("register.labels.lastnames", "Apellidos")} {...register("apellidos")} error={errors.apellidos?.message} />
+      <Input label={t("register.labels.phone", "Teléfono")} placeholder={t("register.labels.phone_placeholder", "9999-9999")} value={watch("telefono") ?? ""} {...register("telefono", {
           onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
             const formatted = formatTelefono(e.target.value)
             setValue("telefono", formatted, { shouldValidate: true })
           },
-        })}
-
-        error={errors.telefono?.message}
-      />
-      <Select
-        label="Sexo"
-        placeholder="Selecciona"
-        value={watch("sexo")}
-        onChange={(v) => setValue("sexo", v as "M" | "F" | "O")}
-        options={[
-          { value: "M", label: "Masculino" },
-          { value: "F", label: "Femenino" },
-          { value: "O", label: "Otro" },
-        ]}
-        error={errors.sexo?.message}
-        fullWidth
-      />
-      <Input
-        label="Fecha de nacimiento"
-        type="date"
-        {...register("fechaNacimiento")}
-        error={errors.fechaNacimiento?.message}
-        fullWidth
-      />
+        })} error={errors.telefono?.message} />
+      <Select label={t("register.labels.sex", "Sexo")} /* placeholder={t("register.labels.sex_placeholder", "Selecciona")} */ value={watch("sexo")} onChange={(v) => {if (v !== "") {setValue("sexo", v as "M" | "F" | "O")}}} options={[{ value: "", label: t("register.labels.sex_placeholder", "Selecciona") },{ value: "M", label: t("register.labels.male", "Masculino") }, { value: "F", label: t("register.labels.female", "Femenino") }, { value: "O", label: t("register.labels.other", "Otro") }]} error={errors.sexo?.message} fullWidth />
+      <Input label={t("register.labels.birthdate", "Fecha de nacimiento")} max={new Date().toISOString().split("T")[0]} type="date" {...register("fechaNacimiento")} error={errors.fechaNacimiento?.message} fullWidth />
       <div className="flex justify-end pt-2">
-        <Button type="submit">Continuar →</Button>
+        <Button type="submit">{t("register.actions.continue", "Continuar →")}</Button>
       </div>
     </form>
   );
 }
 
 function Step2({ onBack, onNext }: { onBack: () => void; onNext: (d: RegisterStep2Input) => void }) {
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -309,17 +272,17 @@ function Step2({ onBack, onNext }: { onBack: () => void; onNext: (d: RegisterSte
   return (
     <form onSubmit={handleSubmit(onNext)} className="space-y-4" noValidate>
       <Input
-        label="Contraseña"
+        label={t("register.labels.password", "Contraseña")}
         type="password"
         autoComplete="new-password"
         error={errors.password?.message}
-        hint="Mínimo 8 caracteres"
+        hint={t("register.hints.password_min", "Mínimo 8 caracteres")}
         fullWidth
         autoFocus
         {...register("password")}
       />
       <Input
-        label="Repetir contraseña"
+        label={t("register.labels.confirm_password", "Repetir contraseña")}
         type="password"
         autoComplete="new-password"
         error={errors.confirmPassword?.message}
@@ -328,7 +291,7 @@ function Step2({ onBack, onNext }: { onBack: () => void; onNext: (d: RegisterSte
       />
       <div className="flex justify-between pt-2">
         <Button type="button" variant="ghost" onClick={onBack}>
-          Volver
+          {t("common.back", "Volver")}
         </Button>
         <Button type="submit">Continuar →</Button>
       </div>
@@ -353,6 +316,7 @@ function Step3({
   centrosQuery: ReturnType<typeof useCentros>;
   opcionesCentros: { value: string; label: string }[];
 }) {
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -371,12 +335,8 @@ function Step3({
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <input type="hidden" {...register("rol")} value={ROLES.PADRE_ENCARGADO} />
       <Select
-        label="Centro de salud"
-        placeholder={
-          centrosQuery.isLoading
-            ? "Cargando centros..."
-            : "Selecciona un centro"
-        }
+        label={t("register.labels.center", "Centro de salud")}
+        placeholder={centrosQuery.isLoading ? t("login.center.loading", "Cargando centros...") : t("login.center.placeholder", "Selecciona un centro")}
         value={watch("centroId")}
         onChange={(v) => setValue("centroId", v)}
         options={opcionesCentros}
@@ -394,10 +354,10 @@ function Step3({
 
       <div className="flex justify-between pt-2">
         <Button type="button" variant="ghost" onClick={onBack} disabled={isSubmitting}>
-          Volver
+          {t("common.back", "Volver")}
         </Button>
         <Button type="submit" loading={isSubmitting}>
-          Crear cuenta y enviar OTP
+          {t("register.actions.create", "Crear cuenta y enviar OTP")}
         </Button>
       </div>
     </form>

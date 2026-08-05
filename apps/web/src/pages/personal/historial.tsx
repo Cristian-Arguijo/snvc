@@ -5,6 +5,7 @@ import {
   formatFechaHora,
   type Vacuna,
 } from "@sncv/shared";
+import { useTranslation } from "@/i18n/i18n";
 import { useHistorial } from "@/hooks/use-vacunas";
 import { useTenant } from "@/hooks/use-tenant";
 import { PageHeader } from "@/components/ui/page-header";
@@ -23,6 +24,7 @@ const PAGE_SIZE = 20;
 type ResultadoHistorial = typeof ESTADOS_VACUNA.APLICADA | typeof ESTADOS_VACUNA.RECHAZADA;
 
 export function HistorialPage() {
+  const { t } = useTranslation();
   const { activeTenant } = useTenant();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialResultado = (searchParams.get("resultado") as string | null) === "verificada"
@@ -66,32 +68,32 @@ export function HistorialPage() {
     <div>
       <PageHeader
         eyebrow={activeTenant?.nombre}
-        title="Historial"
-        description="Vacunas verificadas o rechazadas por tu equipo."
+        title={t("personal.history.title", "History")}
+        description={t("personal.history.description", "Vaccines verified or rejected by your team.")}
         actions={
           <div className="flex items-center gap-2 px-3 h-9 rounded-md border border-neutral-300 bg-white">
             <Icon name="chart" size={18} />
-            <span className="text-sm font-body text-neutral-700">Historial</span>
+            <span className="text-sm font-body text-neutral-700">{t("personal.history.title", "History")}</span>
           </div>
         }
       />
 
       <div className="card-surface p-4 mb-4">
-        <div className="grid grid-cols-12 gap-3 hidden md:grid">
-          <div className="col-span-3">
-            <Select
-              label="Resultado"
+        <div className="hidden md:grid md:grid-cols-12 md:gap-3">
+            <div className="col-span-3">
+              <Select
+              label={t("personal.history.result", "Result")}
               value={resultado}
               onChange={(v) => updateResultado(v as ResultadoHistorial)}
               options={[
-                { value: ESTADOS_VACUNA.APLICADA, label: "Verificadas" },
-                { value: ESTADOS_VACUNA.RECHAZADA, label: "Rechazadas" },
+                { value: ESTADOS_VACUNA.APLICADA, label: t("personal.history.verified", "Verified") },
+                { value: ESTADOS_VACUNA.RECHAZADA, label: t("personal.history.rejected", "Rejected") },
               ]}
             />
           </div>
           <div className="col-span-3">
             <Input
-              label="Desde"
+              label={t("personal.history.from", "From")}
               type="date"
               value={desde}
               onChange={(e) => {
@@ -102,7 +104,7 @@ export function HistorialPage() {
           </div>
           <div className="col-span-3">
             <Input
-              label="Hasta"
+              label={t("personal.history.to", "To")}
               type="date"
               value={hasta}
               onChange={(e) => {
@@ -124,12 +126,12 @@ export function HistorialPage() {
 
         <div className="md:hidden space-y-3">
           <Select
-            label="Resultado"
+            label={t("personal.history.result", "Result")}
             value={resultado}
             onChange={(v) => updateResultado(v as ResultadoHistorial)}
             options={[
-              { value: ESTADOS_VACUNA.APLICADA, label: "Verificadas" },
-              { value: ESTADOS_VACUNA.RECHAZADA, label: "Rechazadas" },
+              { value: ESTADOS_VACUNA.APLICADA, label: t("personal.history.verified", "Verified") },
+              { value: ESTADOS_VACUNA.RECHAZADA, label: t("personal.history.rejected", "Rejected") },
             ]}
           />
           <button
@@ -139,7 +141,7 @@ export function HistorialPage() {
           >
             <span className="flex items-center gap-2">
               <span aria-hidden>📅</span>
-              Fechas
+              {t("personal.history.dates", "Dates")}
               {activeFilterCount > 0 && (
                 <span className="font-mono text-xs bg-primary-100 text-primary-700 px-1.5 py-0.5 rounded">
                   {activeFilterCount}
@@ -154,23 +156,23 @@ export function HistorialPage() {
       <BottomSheet
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
-        title="Filtros de fecha"
+        title={t("personal.history.filters_title", "Date filters")}
         footer={
           <div className="flex gap-2">
             {activeFilterCount > 0 && (
               <Button variant="secondary" fullWidth onClick={clearDates}>
-                Limpiar
+                {t("personal.history.clear_dates", "Clear dates")}
               </Button>
             )}
             <Button fullWidth onClick={() => setFiltersOpen(false)}>
-              Aplicar
+              {t("personal.history.apply", "Apply")}
             </Button>
           </div>
         }
       >
         <div className="space-y-4">
           <Input
-            label="Desde"
+            label={t("personal.history.from", "From")}
             type="date"
             value={desde}
             onChange={(e) => {
@@ -179,7 +181,7 @@ export function HistorialPage() {
             }}
           />
           <Input
-            label="Hasta"
+            label={t("personal.history.to", "To")}
             type="date"
             value={hasta}
             onChange={(e) => {
@@ -191,7 +193,7 @@ export function HistorialPage() {
       </BottomSheet>
 
       {isError ? (
-        <ErrorState message="No pudimos cargar el historial." onRetry={() => void refetch()} />
+        <ErrorState message={t("personal.history.error_load", "We couldn't load the history.")} onRetry={() => void refetch()} />
       ) : isLoading ? (
         <div className="card-surface p-6 space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -200,8 +202,11 @@ export function HistorialPage() {
         </div>
       ) : !data || data.items.length === 0 ? (
         <EmptyState
-          title="Sin registros"
-          description="No hay vacunas con el resultado seleccionado en el rango de fechas."
+          title={t("personal.history.empty_title", "No records")}
+          description={t(
+            "personal.history.empty_description",
+            "There are no vaccines with the selected result in the date range.",
+          )}
         />
       ) : (
         <>
@@ -209,13 +214,13 @@ export function HistorialPage() {
             <Table>
               <THead>
                 <TR>
-                  <TH>Paciente</TH>
-                  <TH>Tipo</TH>
-                  <TH>Lote</TH>
-                  <TH>Centro</TH>
-                  <TH>Validada por</TH>
-                  <TH>Fecha</TH>
-                  <TH>Estado</TH>
+                  <TH>{t("personal.history.table.patient", "Patient")}</TH>
+                  <TH>{t("personal.history.table.type", "Type")}</TH>
+                  <TH>{t("personal.history.table.batch", "Batch")}</TH>
+                  <TH>{t("personal.history.table.center", "Center")}</TH>
+                  <TH>{t("personal.history.table.validated_by", "Validated by")}</TH>
+                  <TH>{t("personal.history.table.date", "Date")}</TH>
+                  <TH>{t("personal.history.table.status", "Status")}</TH>
                 </TR>
               </THead>
               <TBody>
@@ -229,7 +234,9 @@ export function HistorialPage() {
                         <p className="text-xs text-neutral-600 font-mono">{v.infante.numeroIdentidad ?? "—"}</p>
                       </TD>
                       <TD className="text-neutral-700">{v.vacunaNombre}</TD>
-                      <TD className="font-mono text-xs text-neutral-700">{`Dosis ${v.numeroDosis}`}</TD>
+                      <TD className="font-mono text-xs text-neutral-700">
+                        {t("personal.history.dose", "Dose {count}", { count: v.numeroDosis })}
+                      </TD>
                       <TD className="text-neutral-700">{v.centroAplicacion?.nombre ?? "—"}</TD>
                       <TD className="text-neutral-700">{validatedBy
                         ? `${validatedBy.nombres} ${validatedBy.apellidos}`
@@ -266,7 +273,7 @@ export function HistorialPage() {
               disabled={!cursor}
               className="px-3 h-11 min-w-[44px] rounded-md border border-neutral-300 text-neutral-700 disabled:text-neutral-300 disabled:cursor-not-allowed hover:bg-neutral-100"
             >
-              ← Primera
+              {t("personal.history.pagination_first", "← First")}
             </button>
             <button
               type="button"
@@ -274,7 +281,7 @@ export function HistorialPage() {
               disabled={!data.nextCursor}
               className="px-3 h-11 min-w-[44px] rounded-md border border-neutral-300 text-neutral-700 disabled:text-neutral-300 disabled:cursor-not-allowed hover:bg-neutral-100"
             >
-              Siguiente →
+              {t("personal.history.pagination_next", "Next →")}
             </button>
           </div>
         </div>

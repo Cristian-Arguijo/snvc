@@ -4,6 +4,7 @@ import {
   formatFecha,
   type EstadoVacuna,
 } from "@sncv/shared";
+import { useTranslation } from "@/i18n/i18n";
 import { useEsquemaHijo, useHijos, type EsquemaHijoCompletoResponse } from "@/hooks/use-padre";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,11 +15,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 type Tab = "vacunas" | "historial" | "agenda";
 
-const TABS: Array<{ key: Tab; label: string }> = [
-  { key: "vacunas", label: "Vacunas" },
-  { key: "historial", label: "Historial" },
-  { key: "agenda", label: "Agenda" },
-];
+const TABS: Tab[] = ["vacunas", "historial", "agenda"];
 
 const PENDIENTE_TONE: Record<string, "warning" | "danger" | "primary"> = {
   pendiente: "warning",
@@ -26,14 +23,15 @@ const PENDIENTE_TONE: Record<string, "warning" | "danger" | "primary"> = {
   vencida: "danger",
 };
 
-const PENDIENTE_LABEL: Record<string, string> = {
-  pendiente: "Pendiente",
-  proxima: "Próxima",
-  vencida: "Vencida",
+const STATUS_LABEL_KEY: Record<string, "parent.child_detail.pending" | "parent.child_detail.upcoming" | "parent.child_detail.overdue"> = {
+  pendiente: "parent.child_detail.pending",
+  proxima: "parent.child_detail.upcoming",
+  vencida: "parent.child_detail.overdue",
 };
 
 export function HijoDetailPage() {
   const params = useParams<{ id: string }>();
+  const { t } = useTranslation();
   const hijoId = typeof params.id === "string" ? params.id : "";
   const [tab, setTab] = useState<Tab>("vacunas");
   const { data: hijos, isLoading: isLoadingHijos, isError: isErrorHijos, refetch: refetchHijos } = useHijos();
@@ -41,6 +39,10 @@ export function HijoDetailPage() {
   const hijo = hijos?.find((h) => h.id === hijoId);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const tabs = TABS.map((key) => ({
+    key,
+    label: t(`parent.child_detail.tabs.${key}`, key === "vacunas" ? "Vaccines" : key === "historial" ? "History" : "Schedule"),
+  }));
 
   const isLoading = isLoadingHijos || isLoadingEsquema;
   const isError = isErrorHijos || isErrorEsquema;
@@ -61,14 +63,14 @@ export function HijoDetailPage() {
   }
 
   if (isError) {
-    return <ErrorState message="No pudimos cargar la información del hijo." onRetry={handleRetry} />;
+    return <ErrorState message={t("parent.errors.load_child_detail", "We couldn't load the child's information.")} onRetry={handleRetry} />;
   }
 
   if (!hijo) {
     return (
       <EmptyState
-        title="Hijo no encontrado"
-        description="El enlace que seguiste ya no es válido o el hijo fue removido."
+        title={t("parent.child_detail.not_found_title", "Child not found")}
+        description={t("parent.child_detail.not_found_description", "The link you followed is no longer valid or the child was removed.")}
       />
     );
   }
@@ -77,7 +79,7 @@ export function HijoDetailPage() {
     <div>
       <div className="mb-3 md:hidden">
         <Link to="/hijos" className="text-sm text-primary-600 font-body font-medium hover:underline">
-          ← Mis hijos
+          ← {t("common.back", "Back")} {t("parent.title_my_children", "My children")}
         </Link>
       </div>
 
@@ -98,17 +100,17 @@ export function HijoDetailPage() {
       <Card className="mb-4 md:mb-6">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-3 gap-x-4 text-sm font-body">
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Edad</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">{t("parent.child_detail.age", "Age")}</p>
             <p className="mt-0.5 text-neutral-900 font-medium">{hijo.edad}</p>
           </div>
           <div>
             <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
-              Fecha de nacimiento
+              {t("parent.child_detail.birthdate", "Birth date")}
             </p>
             <p className="mt-0.5 text-neutral-900 font-mono">{formatFecha(hijo.fechaNacimiento)}</p>
           </div>
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">Estado</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">{t("parent.child_detail.status", "Status")}</p>
             <p className="mt-0.5">
               <Badge
                 variant={
@@ -120,10 +122,10 @@ export function HijoDetailPage() {
                 }
               >
                 {hijo.estadoEsquema === "al_dia"
-                  ? "Al día"
+                  ? t("parent.child_detail.active", "Up to date")
                   : hijo.estadoEsquema === "atrasado"
-                    ? "Atrasado"
-                    : "Pendiente"}
+                    ? t("parent.child_detail.overdue", "Overdue")
+                    : t("parent.child_detail.pending", "Pending")}
               </Badge>
             </p>
           </div>
@@ -132,20 +134,20 @@ export function HijoDetailPage() {
 
       <div className="border-b border-neutral-300 mb-4 -mx-4 md:mx-0 px-4 md:px-0">
         <div className="flex gap-1 overflow-x-auto">
-          {TABS.map((t) => (
+          {tabs.map((tabItem) => (
             <button
-              key={t.key}
+              key={tabItem.key}
               type="button"
-              onClick={() => setTab(t.key)}
-              aria-current={tab === t.key ? "page" : undefined}
+              onClick={() => setTab(tabItem.key)}
+              aria-current={tab === tabItem.key ? "page" : undefined}
               className={cn(
                 "shrink-0 px-3 h-11 min-w-[80px] text-sm font-body font-medium border-b-2 transition-colors",
-                tab === t.key
+                tab === tabItem.key
                   ? "border-primary-600 text-primary-700"
                   : "border-transparent text-neutral-600 hover:text-neutral-900",
               )}
             >
-              {t.label}
+              {tabItem.label}
             </button>
           ))}
         </div>
@@ -158,20 +160,22 @@ export function HijoDetailPage() {
       <Card className="mt-4 border-l-4 border-l-primary-600">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
-            <p className="font-display font-semibold text-neutral-900">¿Otra persona llevará a tu hijo?</p>
+            <p className="font-display font-semibold text-neutral-900">{t("parent.child_detail.delegation_card_title", "Another person taking your child?")}</p>
             <p className="text-sm text-neutral-600 font-body mt-0.5">
-              Genera un código QR de delegación temporal.
+              {t("parent.child_detail.delegation_card_description", "Generate a temporary delegation QR.")}
             </p>
           </div>
           <Button onClick={() => navigate("/qr")} size="md">
-            Generar QR de delegación
+            {t("parent.child_detail.generate_qr", "Generate delegation QR")}
           </Button>
         </div>
       </Card>
 
       {user && (
         <p className="mt-6 text-[10px] font-mono text-neutral-500 text-center">
-          Visto por {user.nombre ?? user.nombres} {user.apellido ?? user.apellidos}
+          {t("parent.child_detail.viewed_by", "Viewed by {name}", {
+            name: `${user.nombre ?? user.nombres} ${user.apellido ?? user.apellidos}`,
+          })}
         </p>
       )}
     </div>
@@ -179,11 +183,13 @@ export function HijoDetailPage() {
 }
 
 function VacunasTab({ data }: { data: EsquemaHijoCompletoResponse }) {
+  const { t } = useTranslation();
+
   if (data.pendientes.length === 0) {
     return (
       <EmptyState
-        title="Sin vacunas pendientes"
-        description="Tu hijo está al día con su esquema de vacunación."
+        title={t("parent.child_detail.no_pending_title", "No pending vaccines")}
+        description={t("parent.child_detail.no_pending_description", "Your child is up to date with their vaccination schedule.")}
       />
     );
   }
@@ -197,11 +203,11 @@ function VacunasTab({ data }: { data: EsquemaHijoCompletoResponse }) {
                 {v.nombre}
               </p>
               <p className="text-xs text-neutral-600 font-mono mt-1">
-                Recomendada: {formatFecha(v.fecha_recomendada)}
+                {t("parent.child_detail.recommended", "Recommended:")} {formatFecha(v.fecha_recomendada)}
               </p>
             </div>
             <Badge variant={PENDIENTE_TONE[v.estado] ?? "warning"}>
-              {PENDIENTE_LABEL[v.estado] ?? v.estado}
+              {t(STATUS_LABEL_KEY[v.estado] ?? "parent.child_detail.pending", v.estado)}
             </Badge>
           </div>
         </Card>
@@ -211,11 +217,12 @@ function VacunasTab({ data }: { data: EsquemaHijoCompletoResponse }) {
 }
 
 function HistorialTab({ data }: { data: EsquemaHijoCompletoResponse }) {
+  const { t } = useTranslation();
   const ordenadas = [...data.aplicadas].sort(
     (a, b) => new Date(b.fechaAplicacion).getTime() - new Date(a.fechaAplicacion).getTime(),
   );
   if (ordenadas.length === 0) {
-    return <EmptyState title="Sin historial" description="Aún no hay vacunas aplicadas." />;
+    return <EmptyState title={t("parent.child_detail.no_history_title", "No history")} description={t("parent.child_detail.no_history_description", "There are no administered vaccines yet.")} />;
   }
   return (
     <div className="space-y-3">
@@ -239,9 +246,10 @@ function HistorialTab({ data }: { data: EsquemaHijoCompletoResponse }) {
 }
 
 function AgendaTabMini({ data, hijoId }: { data: EsquemaHijoCompletoResponse; hijoId: string }) {
+  const { t } = useTranslation();
   const proximas = data.proximas;
   if (proximas.length === 0) {
-    return <EmptyState title="Sin agenda próxima" description="No hay vacunas programadas en el corto plazo." />;
+    return <EmptyState title={t("parent.agenda_empty_title", "No upcoming schedule")} description={t("parent.agenda_empty_description", "There are no vaccines scheduled in the near future.")} />;
   }
   return (
     <div>
@@ -263,7 +271,7 @@ function AgendaTabMini({ data, hijoId }: { data: EsquemaHijoCompletoResponse; hi
         to={`/hijos/${hijoId}/agenda`}
         className="text-sm font-body font-medium text-primary-600 hover:text-primary-700 hover:underline"
       >
-        Ver agenda completa →
+        {t("parent.child_detail.view_full_schedule", "View full schedule →")}
       </Link>
     </div>
   );

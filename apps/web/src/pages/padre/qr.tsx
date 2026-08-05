@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { Link } from "react-router-dom";
+import { useTranslation } from "@/i18n/i18n";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -17,6 +18,7 @@ interface QrResult {
 }
 
 export function QrPage() {
+  const { t } = useTranslation();
   const { data: hijos, isLoading: hijosLoading, isError: hijosError, refetch: refetchHijos } = useHijos();
   const mutation = useGenerarDelegacion();
   const toast = useToast();
@@ -36,7 +38,7 @@ export function QrPage() {
 
   const onGenerar = () => {
     if (!hijoId) {
-      toast.error("Selecciona un hijo primero");
+      toast.error(t("parent.qr.select_child_error", "Select a child first"));
       return;
     }
     mutation.mutate(hijoId, {
@@ -47,9 +49,9 @@ export function QrPage() {
           expires_at: data.expires_at,
           hijoId,
         });
-        toast.success("QR generado");
+        toast.success(t("parent.qr.generated_success", "QR generated"));
       },
-      onError: () => toast.error("No pudimos generar el QR"),
+      onError: () => toast.error(t("parent.qr.generate_error", "We couldn't generate the QR")),
     });
   };
 
@@ -60,25 +62,34 @@ export function QrPage() {
     try {
       await navigator.clipboard.writeText(qr.qrPayload);
       setCopied(true);
-      toast.success("Código copiado al portapapeles");
+      toast.success(t("parent.qr.copied", "Copied ✓"));
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("No se pudo copiar el código");
+      toast.error(t("parent.qr.copy_error", "Could not copy the code"));
     }
   };
 
   const descargarPdf = () => {
     if (!qr || !canvasRef.current) return;
     try {
-      const pdf = createQrPdf(canvasRef.current, hijoSeleccionado?.nombres ?? "Menor", qr.expires_at);
-      const url = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
+      const downloadFilename = t("parent.qr.download_filename", "delegation-qr.pdf");
+      const pdf = createQrPdf(
+        canvasRef.current,
+        hijoSeleccionado?.nombres ?? t("parent.qr.minor_fallback", "Minor"),
+        qr.expires_at,
+        t("parent.qr.pdf_title", "Temporary vaccination authorization"),
+        t("parent.qr.pdf_minor_label", "Child:"),
+        t("parent.qr.pdf_expires_label", "Expires:"),
+      );
+      const normalizedPdf = pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer;
+      const url = URL.createObjectURL(new Blob([normalizedPdf], { type: "application/pdf" }));
       const link = document.createElement("a");
       link.href = url;
-      link.download = "delegacion-qr.pdf";
+      link.download = downloadFilename;
       link.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast.error("No se pudo crear el PDF");
+      toast.error(t("parent.qr.pdf_error", "Could not create the PDF"));
     }
   };
 
@@ -86,32 +97,32 @@ export function QrPage() {
     <div>
       <div className="mb-3 md:hidden">
         <Link to="/hijos" className="text-sm text-primary-600 font-body font-medium hover:underline">
-          ← Mis hijos
+          ← {t("common.back", "Back")} {t("parent.title_my_children", "My children")}
         </Link>
       </div>
 
       <header className="mb-4 md:mb-6">
         <h1 className="font-display text-2xl md:text-3xl font-semibold text-neutral-900 leading-tight">
-          QR de delegación
+          {t("parent.qr.title", "Delegation QR")}
         </h1>
         <p className="mt-1 text-sm text-neutral-600 font-body">
-          Genera un código temporal para que otra persona lleve a tu hijo.
+          {t("parent.qr.description", "Generate a temporary code so someone else can take your child.")}
         </p>
       </header>
 
       {hijosLoading ? (
         <Skeleton className="h-12 w-full mb-3" />
       ) : hijosError ? (
-        <ErrorState message="No pudimos cargar tus hijos." onRetry={refetchHijos} />
+        <ErrorState message={t("parent.errors.load_children", "We couldn't load your children.")} onRetry={refetchHijos} />
       ) : !hijos || hijos.length === 0 ? (
         <EmptyState
-          title="Sin hijos registrados"
-          description="No tenés hijos para los cuales generar un QR."
+          title={t("parent.no_children_title", "No registered children")}
+          description={t("parent.no_children_description", "You don't have registered children in this center.")}
         />
       ) : (
         <Card className="mb-4">
-          <CardTitle>1. Selecciona un hijo</CardTitle>
-          <CardSubtitle>Elegí a quién va dirigido el código de delegación.</CardSubtitle>
+          <CardTitle>{t("parent.qr.step_select_child_title", "1. Select a child")}</CardTitle>
+          <CardSubtitle>{t("parent.qr.step_select_child_subtitle", "Choose who the delegation code is for.")}</CardSubtitle>
           <div className="mt-3">
             <Select
               value={hijoId}
@@ -123,7 +134,7 @@ export function QrPage() {
                 value: h.id,
                 label: `${h.nombres} ${h.apellidos} · ${h.numeroIdentidad ?? "—"}`,
               }))}
-              placeholder="Selecciona un hijo"
+              placeholder={t("parent.qr.select_child_placeholder", "Select a child")}
               fullWidth
             />
           </div>
@@ -135,7 +146,7 @@ export function QrPage() {
               fullWidth
               size="lg"
             >
-              2. Generar QR
+              {t("parent.qr.generate_qr", "2. Generate QR")}
             </Button>
           </div>
         </Card>
@@ -143,9 +154,9 @@ export function QrPage() {
 
       {qr && (
         <Card className="border-l-4 border-l-primary-600">
-          <CardTitle>Tu código de delegación</CardTitle>
+          <CardTitle>{t("parent.qr.generated_title", "Your delegation code")}</CardTitle>
           <CardSubtitle>
-            Mostrá este código en el centro de salud. Válido por 24 horas o tras su primer uso.
+            {t("parent.qr.generated_subtitle", "Show this code at the health center. It is valid for 24 hours or after first use.")}
           </CardSubtitle>
 
           <div className="mt-4 flex flex-col items-center">
@@ -153,24 +164,24 @@ export function QrPage() {
               <canvas ref={canvasRef} />
             </div>
             <p className="mt-3 text-[10px] font-mono text-neutral-500 break-all text-center max-w-xs">
-              Este QR es una autorización temporal y no incluye los datos personales del menor.
+              {t("parent.qr.note", "This QR is a temporary authorization and does not include the child's personal data.")}
             </p>
           </div>
 
           <div className="mt-4 pt-4 border-t border-neutral-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Button variant="secondary" onClick={descargarPdf}>
-              Descargar PDF
+              {t("parent.qr.download_pdf", "Download PDF")}
             </Button>
             <Button variant="secondary" onClick={copyToClipboard}>
-              {copied ? "Copiado ✓" : "Copiar código"}
+              {copied ? t("parent.qr.copied", "Copied ✓") : t("parent.qr.copy_code", "Copy code")}
             </Button>
             <Button variant="ghost" onClick={() => setQr(null)}>
-              Generar otro
+              {t("parent.qr.generate_another", "Generate another")}
             </Button>
           </div>
 
           <p className="mt-4 text-xs text-neutral-500 font-body text-center">
-            Vence el {formatFechaHora(qr.expires_at)}
+            {t("parent.qr.expires_on", "Expires on {date}", { date: formatFechaHora(qr.expires_at) })}
           </p>
         </Card>
       )}
@@ -178,10 +189,20 @@ export function QrPage() {
   );
 }
 
-function createQrPdf(canvas: HTMLCanvasElement, nombreMenor: string, expiresAt: string): Uint8Array {
+function createQrPdf(
+  canvas: HTMLCanvasElement,
+  nombreMenor: string,
+  expiresAt: string,
+  pdfTitle: string,
+  minorLabel: string,
+  expiresLabel: string,
+): Uint8Array {
   const jpegBytes = base64ToBytes(canvas.toDataURL("image/jpeg", 0.95).split(",")[1] ?? "");
-  const safeName = nombreMenor.replace(/[()\\]/g, "").replace(/[^\x20-\x7E]/g, "");
-  const stream = `BT /F1 20 Tf 72 760 Td (Autorizacion temporal de vacunacion) Tj ET\nBT /F1 12 Tf 72 735 Td (Menor: ${safeName || "Menor"}) Tj ET\nBT /F1 10 Tf 72 90 Td (Vence: ${formatFechaHora(expiresAt)}) Tj ET\nq 220 0 0 220 187 465 cm /Im1 Do Q\n`;
+  const safeName = escapePdfText(nombreMenor || "Minor").replace(/[^\x20-\x7E]/g, "");
+  const safeTitle = escapePdfText(pdfTitle);
+  const safeMinorLabel = escapePdfText(minorLabel);
+  const safeExpiresLabel = escapePdfText(expiresLabel);
+  const stream = `BT /F1 20 Tf 72 760 Td (${safeTitle}) Tj ET\nBT /F1 12 Tf 72 735 Td (${safeMinorLabel} ${safeName}) Tj ET\nBT /F1 10 Tf 72 90 Td (${safeExpiresLabel} ${formatFechaHora(expiresAt)}) Tj ET\nq 220 0 0 220 187 465 cm /Im1 Do Q\n`;
   const encoder = new TextEncoder();
   const chunks: Uint8Array[] = [];
   const offsets: number[] = [0];
@@ -215,6 +236,10 @@ function createQrPdf(canvas: HTMLCanvasElement, nombreMenor: string, expiresAt: 
   for (let id = 1; id <= 6; id += 1) xref += `${String(offsets[id]).padStart(10, "0")} 00000 n \n`;
   addChunk(encoder.encode(`${xref}trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`));
   return concatBytes(chunks);
+}
+
+function escapePdfText(text: string): string {
+  return text.replace(/[()\\]/g, "\\$&");
 }
 
 function base64ToBytes(base64: string): Uint8Array {

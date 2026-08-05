@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatFechaHora } from "@sncv/shared";
 import { getApiErrorMessage } from "@/api/client";
 import type { DelegacionVerificada } from "@/api/delegaciones";
+import { useTranslation } from "@/i18n/i18n";
 import { useVerificarDelegacion } from "@/hooks/use-delegaciones";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardSubtitle, CardTitle } from "@/components/ui/card";
@@ -20,6 +21,7 @@ interface BarcodeDetectorInstance {
 type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => BarcodeDetectorInstance;
 
 export function DelegacionesPage() {
+  const { t } = useTranslation();
   const [codigo, setCodigo] = useState("");
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export function DelegacionesPage() {
   const verificar = (payload = codigo) => {
     const normalized = payload.trim();
     if (!normalized) {
-      toast.error("Pega o escanea un código QR primero");
+      toast.error(t("personal.delegations.paste_or_scan", "Pega o escanea un código QR primero"));
       return;
     }
     mutation.mutate(normalized, {
@@ -53,19 +55,19 @@ export function DelegacionesPage() {
         setResultado(delegacion);
         setCodigo(normalized);
         detenerCamara();
-        toast.success("Delegación válida. El código ya fue utilizado.");
+        toast.success(t("personal.delegations.validation_success", "Delegación válida. El código ya fue utilizado."));
       },
       onError: (error) => {
         verifyingRef.current = false;
         detenerCamara();
-        toast.error(getApiErrorMessage(error, "No pudimos validar el código"));
+        toast.error(getApiErrorMessage(error, t("personal.delegations.validation_error", "No pudimos validar el código")));
       },
     });
   };
 
   const iniciarCamara = async () => {
     if (!detector) {
-      setCameraError("Este dispositivo o navegador no permite escanear QR con cámara. Usa el campo de prueba.");
+      setCameraError(t("personal.delegations.camera_not_supported", "Este dispositivo o navegador no permite escanear QR con cámara. Usa el campo de prueba."));
       return;
     }
     try {
@@ -92,7 +94,7 @@ export function DelegacionesPage() {
         }
       }, 500);
     } catch {
-      setCameraError("No fue posible acceder a la cámara. Revisa los permisos del navegador.");
+      setCameraError(t("personal.delegations.camera_access_error", "No fue posible acceder a la cámara. Revisa los permisos del navegador."));
       detenerCamara();
     }
   };
@@ -100,47 +102,47 @@ export function DelegacionesPage() {
   return (
     <div>
       <PageHeader
-        title="Escanear delegación QR"
-        description="Verifica que la persona está autorizada para acompañar al menor a vacunación."
+        title={t("personal.delegations.title", "Escanear delegación QR")}
+        description={t("personal.delegations.description", "Verifica que la persona está autorizada para acompañar al menor a vacunación.")}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5">
         <Card>
-          <CardTitle>Escáner</CardTitle>
-          <CardSubtitle>Usa la cámara del dispositivo para leer el código QR.</CardSubtitle>
+          <CardTitle>{t("personal.delegations.scanner_title", "Escáner")}</CardTitle>
+          <CardSubtitle>{t("personal.delegations.scanner_subtitle", "Usa la cámara del dispositivo para leer el código QR.")}</CardSubtitle>
           <div className="mt-4 aspect-square max-w-md mx-auto rounded-md overflow-hidden bg-neutral-100 border-2 border-dashed border-neutral-300 flex items-center justify-center">
             {cameraActive ? (
               <video ref={videoRef} muted playsInline className="w-full h-full object-cover" />
             ) : (
-              <p className="px-6 text-center text-sm text-neutral-600 font-body">La cámara está apagada.</p>
+              <p className="px-6 text-center text-sm text-neutral-600 font-body">{t("personal.delegations.camera_off", "La cámara está apagada.")}</p>
             )}
           </div>
           {cameraError && <p className="mt-3 text-sm text-danger-600 font-body">{cameraError}</p>}
           <div className="mt-4">
             {cameraActive ? (
-              <Button fullWidth variant="secondary" onClick={detenerCamara}>Detener cámara</Button>
+              <Button fullWidth variant="secondary" onClick={detenerCamara}>{t("personal.delegations.stop_camera", "Detener cámara")}</Button>
             ) : (
-              <Button fullWidth onClick={() => void iniciarCamara()}>Abrir cámara y escanear</Button>
+              <Button fullWidth onClick={() => void iniciarCamara()}>{t("personal.delegations.open_camera", "Abrir cámara y escanear")}</Button>
             )}
           </div>
         </Card>
 
         <div className="space-y-4 md:space-y-5">
           <Card>
-            <CardTitle>Prueba manual</CardTitle>
-            <CardSubtitle>Pegué aquí el texto copiado desde la página de QR.</CardSubtitle>
+            <CardTitle>{t("personal.delegations.manual_title", "Prueba manual")}</CardTitle>
+            <CardSubtitle>{t("personal.delegations.manual_subtitle", "Pegué aquí el texto copiado desde la página de QR.")}</CardSubtitle>
             <div className="mt-4">
               <Textarea
-                label="Código de delegación"
+                label={t("personal.delegations.code_label", "Código de delegación")}
                 value={codigo}
                 onChange={(event) => setCodigo(event.target.value)}
-                placeholder="SNCV-DELEGACION:v1:..."
+                placeholder={t("personal.delegations.code_placeholder", "SNCV-DELEGACION:v1:...")}
                 fullWidth
               />
             </div>
             <div className="mt-4">
               <Button fullWidth loading={mutation.isPending} onClick={() => verificar()}>
-                Validar código
+                {t("personal.delegations.validate_code", "Validar código")}
               </Button>
             </div>
           </Card>
@@ -150,13 +152,13 @@ export function DelegacionesPage() {
               <CardTitle>Delegación verificada</CardTitle>
               <CardSubtitle>La autorización fue consumida correctamente.</CardSubtitle>
               <dl className="mt-4 grid grid-cols-2 gap-y-3 text-sm font-body">
-                <dt className="text-neutral-600">Menor</dt>
+                <dt className="text-neutral-600">{t("personal.delegations.minor", "Menor")}</dt>
                 <dd className="text-neutral-900 font-medium">{resultado.infante.nombres} {resultado.infante.apellidos}</dd>
-                <dt className="text-neutral-600">Identidad</dt>
+                <dt className="text-neutral-600">{t("personal.delegations.identity", "Identidad")}</dt>
                 <dd className="text-neutral-900 font-mono">{resultado.infante.numeroIdentidad ?? "—"}</dd>
-                <dt className="text-neutral-600">Tutor</dt>
+                <dt className="text-neutral-600">{t("personal.delegations.tutor", "Tutor")}</dt>
                 <dd className="text-neutral-900">{resultado.tutor}</dd>
-                <dt className="text-neutral-600">Vencimiento</dt>
+                <dt className="text-neutral-600">{t("personal.delegations.expires", "Vencimiento")}</dt>
                 <dd className="text-neutral-900">{formatFechaHora(resultado.expiresAt)}</dd>
               </dl>
             </Card>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { type EstadoEsquema } from "@sncv/shared";
+import { useTranslation } from "@/i18n/i18n";
 import { useHijos } from "@/hooks/use-padre";
 import { useTenant } from "@/hooks/use-tenant";
 import { Card } from "@/components/ui/card";
@@ -13,6 +14,7 @@ const ESTADO_ORDEN: Record<EstadoEsquema, number> = {
 };
 
 export function HijosPage() {
+  const { t } = useTranslation();
   const { activeTenant } = useTenant();
   const { data, isLoading, isError, refetch } = useHijos();
 
@@ -27,10 +29,10 @@ export function HijosPage() {
           {activeTenant?.nombre ?? "—"}
         </p>
         <h1 className="font-display text-[28px] md:text-3xl font-semibold text-neutral-900 leading-tight">
-          Mis hijos
+          {t("parent.title_my_children", "My children")}
         </h1>
         <p className="mt-2 text-base md:text-sm text-neutral-600 font-body">
-          Vacunas, esquema y delegación para tus hijos registrados.
+          {t("parent.description_my_children", "Vaccines, schedule and delegation for your registered children.")}
         </p>
       </div>
 
@@ -41,11 +43,11 @@ export function HijosPage() {
           ))}
         </div>
       ) : isError ? (
-        <ErrorState message="No pudimos cargar tus hijos." onRetry={refetch} />
+        <ErrorState message={t("parent.errors.load_children", "We couldn't load your children.")} onRetry={refetch} />
       ) : hijosOrdenados.length === 0 ? (
         <EmptyState
-          title="Sin hijos registrados"
-          description="No tenés hijos registrados en este centro."
+          title={t("parent.no_children_title", "No registered children")}
+          description={t("parent.no_children_description", "You don't have registered children in this center.")}
         />
       ) : (
         <>
@@ -67,10 +69,12 @@ export function HijosPage() {
 }
 
 function HijoListItem({ hijo }: { hijo: NonNullable<ReturnType<typeof useHijos>["data"]>[number] }) {
+  const { t } = useTranslation();
+
   return (
     <Link
       to={`/hijos/${hijo.id}`}
-      aria-label={`Ver detalle de ${hijo.nombres} ${hijo.apellidos}`}
+      aria-label={t("parent.child_detail.view_detail", "View details of {name}", { name: `${hijo.nombres} ${hijo.apellidos}` })}
       className="block active:scale-[0.99] transition-transform"
     >
       <Card className="active:bg-neutral-50 min-h-[88px] flex items-center gap-3">
@@ -90,10 +94,12 @@ function HijoListItem({ hijo }: { hijo: NonNullable<ReturnType<typeof useHijos>[
 }
 
 function HijoCardDesktop({ hijo }: { hijo: NonNullable<ReturnType<typeof useHijos>["data"]>[number] }) {
+  const { t } = useTranslation();
+
   return (
     <Link
       to={`/hijos/${hijo.id}`}
-      aria-label={`Ver detalle de ${hijo.nombres} ${hijo.apellidos}`}
+      aria-label={t("parent.child_detail.view_detail", "View details of {name}", { name: `${hijo.nombres} ${hijo.apellidos}` })}
       className="block transition-transform hover:-translate-y-0.5"
     >
       <Card className="hover:border-primary-300 transition-colors h-full">
@@ -107,9 +113,9 @@ function HijoCardDesktop({ hijo }: { hijo: NonNullable<ReturnType<typeof useHijo
           <EstadoEsquemaBadge estado={hijo.estadoEsquema} />
         </div>
         <div className="mt-4 pt-4 border-t border-neutral-200 grid grid-cols-2 gap-y-2 text-sm font-body">
-          <span className="text-neutral-500">Edad</span>
+          <span className="text-neutral-500">{t("parent.child_detail.age", "Age")}</span>
           <span className="text-neutral-900 font-medium">{hijo.edad}</span>
-          <span className="text-neutral-500">Centro</span>
+          <span className="text-neutral-500">{t("parent.child_detail.center", "Center")}</span>
           <span className="text-neutral-900 truncate">{hijo.centroNombre}</span>
         </div>
       </Card>

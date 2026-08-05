@@ -2,59 +2,61 @@ import { Link } from "react-router-dom";
 import { useDashboardStats } from "@/hooks/use-vacunas";
 import { useAuth } from "@/hooks/use-auth";
 import { useTenant } from "@/hooks/use-tenant";
+import { useTranslation } from "@/i18n/i18n";
 import { Card, CardSubtitle, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icon";
 
 export function DashboardPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { activeTenant } = useTenant();
   const { pendientes, verificadasHoy, rechazadasHoy } = useDashboardStats();
 
-  const fullName = user ? `${user.nombre ?? user.nombres} ${user.apellido ?? user.apellidos}` : "";
+  const fullName = user ? `${user.nombre ?? user.nombres} ${user.apellido ?? user.apellidos}`.trim() : "";
 
   return (
     <div>
       <PageHeader
         eyebrow={activeTenant?.nombre ?? "—"}
-        title={`Hola, ${user?.nombre ?? ""}`}
-        description="Resumen de actividad en tu centro de salud."
+        title={t("personal.dashboard.greeting", "Hola, {name}", { name: fullName })}
+        description={t("personal.dashboard.description", "Resumen de actividad en tu centro de salud.")}
         actions={
           <div className="flex items-center gap-2 px-3 h-9 rounded-md border border-neutral-300 bg-white">
             <Icon name="chart" size={18} />
-            <span className="text-sm font-body text-neutral-700">Dashboard</span>
+            <span className="text-sm font-body text-neutral-700">{t("personal.dashboard.title", "Dashboard")}</span>
           </div>
         }
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-5">
         <KpiCard
-          label="PENDIENTES"
+          label={t("personal.dashboard.label_pending", "PENDIENTES")}
           value={pendientes.data}
           loading={pendientes.isLoading}
           color="#FFAE00"
           icon="id"
           to="/vacunas"
-          cta="Revisar pendientes"
+          cta={t("personal.dashboard.cta_review", "Revisar pendientes")}
         />
         <KpiCard
-          label="VERIFICADAS"
+          label={t("personal.dashboard.label_verified", "VERIFICADAS")}
           value={verificadasHoy.data}
           loading={verificadasHoy.isLoading}
           color="#00E545"
           icon="chart"
           to="/historial?resultado=verificada"
-          cta="Ver historial"
+          cta={t("personal.dashboard.cta_history", "Ver historial")}
         />
         <KpiCard
-          label="RECHAZADAS"
+          label={t("personal.dashboard.label_rejected", "RECHAZADAS")}
           value={rechazadasHoy.data}
           loading={rechazadasHoy.isLoading}
           color="#FF0000"
           icon="cog"
           to="/historial?resultado=rechazada"
-          cta="Ver historial"
+          cta={t("personal.dashboard.cta_history", "Ver historial")}
         />
       </div>
 
@@ -65,20 +67,20 @@ export function DashboardPage() {
               <Icon name="id" size={22} />
             </div>
             <div>
-              <CardTitle>Tu turno</CardTitle>
+              <CardTitle>{t("personal.dashboard.current_shift", "Tu turno")}</CardTitle>
               <CardSubtitle>
-                Sesión iniciada como <span className="font-mono">{fullName}</span>
+                {t("personal.dashboard.current_shift_subtitle", "Sesión iniciada como")} <span className="font-mono">{fullName}</span>
               </CardSubtitle>
             </div>
           </div>
           <dl className="mt-5 grid grid-cols-2 gap-y-3 text-sm font-body">
-            <dt className="text-neutral-600">Rol</dt>
-            <dd className="text-neutral-900 font-medium">Personal de salud</dd>
-            <dt className="text-neutral-600">Centro activo</dt>
+            <dt className="text-neutral-600">{t("personal.dashboard.role", "Rol")}</dt>
+            <dd className="text-neutral-900 font-medium">{t("personal.dashboard.role_value", "Personal de salud")}</dd>
+            <dt className="text-neutral-600">{t("personal.dashboard.active_center", "Centro activo")}</dt>
             <dd className="text-neutral-900 font-medium">{activeTenant?.nombre ?? "—"}</dd>
-            <dt className="text-neutral-600">Dirección</dt>
+            <dt className="text-neutral-600">{t("personal.dashboard.address", "Dirección")}</dt>
             <dd className="text-neutral-900 font-medium">{activeTenant?.direccion ?? activeTenant?.comuna ?? "—"}</dd>
-            <dt className="text-neutral-600">RUT</dt>
+            <dt className="text-neutral-600">{t("personal.dashboard.rut", "RUT")}</dt>
             <dd className="text-neutral-900 font-mono">{user?.run ?? user?.numeroIdentidad ?? "—"}</dd>
           </dl>
         </Card>
@@ -89,15 +91,15 @@ export function DashboardPage() {
               <Icon name="chart" size={22} />
             </div>
             <div>
-              <CardTitle>¿Qué hago aquí?</CardTitle>
-              <CardSubtitle>Tus tareas principales</CardSubtitle>
+              <CardTitle>{t("personal.dashboard.tasks_title", "¿Qué hago aquí?")}</CardTitle>
+              <CardSubtitle>{t("personal.dashboard.tasks_subtitle", "Tus tareas principales")}</CardSubtitle>
             </div>
           </div>
           <ol className="mt-5 space-y-2.5 text-sm font-body text-neutral-700 list-decimal list-inside">
-            <li>Revisa la <Link to="/vacunas" className="text-primary-600 font-medium hover:underline">bandeja de pendientes</Link> cada mañana.</li>
-            <li>Para cada vacuna, abre el detalle, revisa la información y confirma o rechaza.</li>
-            <li>Las rechazadas quedan registradas con motivo; las confirmadas alimentan el historial del paciente.</li>
-            <li>Consulta el <Link to="/historial" className="text-primary-600 font-medium hover:underline">historial</Link> para auditorías.</li>
+            <li>{t("personal.dashboard.task_1", "Revisa la bandeja de pendientes cada mañana.")}</li>
+            <li>{t("personal.dashboard.task_2", "Para cada vacuna, abre el detalle, revisa la información y confirma o rechaza.")}</li>
+            <li>{t("personal.dashboard.task_3", "Las rechazadas quedan registradas con motivo; las confirmadas alimentan el historial del paciente.")}</li>
+            <li>{t("personal.dashboard.task_4", "Consulta el historial para auditorías.")}</li>
           </ol>
         </Card>
       </div>

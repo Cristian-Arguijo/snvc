@@ -9,6 +9,7 @@ import {
 } from "@sncv/shared";
 import { formatIdentidad } from "@sncv/shared";
 import { useToast } from "@/components/ui/toast";
+import { useTranslation } from "@/i18n/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getApiErrorMessage } from "@/api/client";
@@ -21,6 +22,7 @@ interface LoginIdFormProps {
 
 export function LoginIdForm({ onSuccess, onForgotPassword }: LoginIdFormProps) {
   const toast = useToast();
+  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -41,19 +43,16 @@ export function LoginIdForm({ onSuccess, onForgotPassword }: LoginIdFormProps) {
   return (
     <form onSubmit={handleSubmit((v) => mutation.mutate(v))} noValidate className="w-full max-w-sm flex flex-col">
       <h1 className="text-3xl md:text-4xl font-display font-semibold text-primary-600 mb-8 text-center">
-        Iniciar Sesión
+        {t("login.title", "Iniciar Sesión")}
       </h1>
 
       <div className="mb-4">
-        <label
-          htmlFor="numeroIdentidad"
-          className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2"
-        >
-          Número de identidad
+        <label htmlFor="numeroIdentidad" className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2">
+          {t("login.identity.label", "Número de identidad")}
         </label>
         <Input
           id="numeroIdentidad"
-          placeholder="Ingrese su identidad"
+          placeholder={t("login.identity.placeholder", "Ingrese su identidad")}
           autoCapitalize="none"
           autoComplete="off"
           error={errors.numeroIdentidad?.message}
@@ -70,11 +69,8 @@ export function LoginIdForm({ onSuccess, onForgotPassword }: LoginIdFormProps) {
       </div>
 
       <div className="mb-2">
-        <label
-          htmlFor="password-id"
-          className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2"
-        >
-          Contraseña
+        <label htmlFor="password-id" className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2">
+          {t("login.password", "Contraseña")}
         </label>
         <Input
           id="password-id"
@@ -87,22 +83,18 @@ export function LoginIdForm({ onSuccess, onForgotPassword }: LoginIdFormProps) {
         />
       </div>
 
-      <button
-        type="button"
-        onClick={onForgotPassword}
-        className="self-end text-sm md:text-base font-display font-semibold text-danger-600 hover:underline mb-6"
-      >
-        Olvidé mi contraseña
+      <button type="button" onClick={onForgotPassword} className="self-end text-sm md:text-base font-display font-semibold text-danger-600 hover:underline mb-6">
+        {t("login.forgot", "Olvidé mi contraseña")}
       </button>
 
       <Button type="submit" loading={isSubmitting || mutation.isPending} fullWidth size="lg">
-        Iniciar Sesión
+        {t("login.submit", "Iniciar Sesión")}
       </Button>
 
       <p className="mt-6 text-center text-sm text-neutral-600 font-body">
-        ¿No tiene una cuenta?{" "}
+        {t("login.no_account", "¿No tiene una cuenta?")}{" "}
         <Link to="/register" className="text-primary-600 font-medium">
-          Crear cuenta
+          {t("login.create_account", "Crear cuenta")}
         </Link>
       </p>
     </form>

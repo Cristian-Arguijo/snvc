@@ -21,9 +21,11 @@ import { Skeleton, ErrorState, EmptyState } from "@/components/ui/feedback";
 import { useToast } from "@/components/ui/toast";
 import { getApiErrorMessage } from "@/api/client";
 import { Icon } from "@/components/ui/icon";
+import { useTranslation } from "@/i18n/i18n";
 
 export function VacunaDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
   const { data: vacuna, isLoading, isError, refetch } = useVacuna(id);
@@ -55,10 +57,10 @@ export function VacunaDetailPage() {
     );
   }
   if (isError) {
-    return <ErrorState message="No pudimos cargar la vacuna." onRetry={() => void refetch()} />;
+    return <ErrorState message={t("personal.vaccineDetail.error_load", "We couldn't load the vaccine.")} onRetry={() => void refetch()} />;
   }
   if (!vacuna) {
-    return <EmptyState title="Vacuna no encontrada" description="Es posible que haya sido eliminada." />;
+    return <EmptyState title={t("personal.vaccineDetail.not_found_title", "Vaccine not found")} description={t("personal.vaccineDetail.not_found_description", "It may have been removed.")} />;
   }
 
   const isPending = vacuna.estado === "pendiente_verificacion";
@@ -69,12 +71,12 @@ export function VacunaDetailPage() {
       { id: vacuna.id, input: values },
       {
         onSuccess: () => {
-          toast.success("Vacuna verificada");
+          toast.success(t("personal.vaccineDetail.verification_success", "Vaccine verified"));
           setConfirmOpen(false);
           verificarForm.reset();
           navigate("/vacunas");
         },
-        onError: (err) => toast.error(getApiErrorMessage(err, "No se pudo verificar")),
+        onError: (err) => toast.error(getApiErrorMessage(err, t("personal.vaccineDetail.verification_error", "Could not verify the vaccine"))),
       },
     );
   };
@@ -84,12 +86,12 @@ export function VacunaDetailPage() {
       { id: vacuna.id, input: values },
       {
         onSuccess: () => {
-          toast.success("Vacuna rechazada");
+          toast.success(t("personal.vaccineDetail.rejection_success", "Vaccine rejected"));
           setRejectOpen(false);
           rechazarForm.reset();
           navigate("/vacunas");
         },
-        onError: (err) => toast.error(getApiErrorMessage(err, "No se pudo rechazar")),
+        onError: (err) => toast.error(getApiErrorMessage(err, t("personal.vaccineDetail.rejection_error", "Could not reject the vaccine"))),
       },
     );
   };
@@ -98,14 +100,17 @@ export function VacunaDetailPage() {
     <div className="pb-24 md:pb-0">
       <div className="mb-4 hidden md:block">
         <Link to="/vacunas" className="text-sm text-primary-600 font-body font-medium hover:underline">
-          ← Volver a pendientes
+          {t("personal.vaccineDetail.back", "← Back to pending")}
         </Link>
       </div>
 
       <PageHeader
-        eyebrow={`Vacuna ${vacuna.id.toUpperCase()}`}
+        eyebrow={t("personal.vaccineDetail.eyebrow", "Vaccine {{id}}", { id: vacuna.id.toUpperCase() })}
         title={vacuna.vacunaNombre}
-        description={`${vacuna.vacunaNombre} · Dosis ${vacuna.numeroDosis}`}
+        description={t("personal.vaccineDetail.header_description", "{vaccine} · Dose {dose}", {
+          vaccine: vacuna.vacunaNombre,
+          dose: vacuna.numeroDosis,
+        })}
         actions={<EstadoVacunaBadge estado={vacuna.estado} />}
       />
 
@@ -116,16 +121,16 @@ export function VacunaDetailPage() {
               <Icon name="id" size={22} />
             </div>
             <div>
-              <CardTitle>Paciente</CardTitle>
-              <CardSubtitle>Datos del menor o titular</CardSubtitle>
+              <CardTitle>{t("personal.vaccineDetail.patient_title", "Patient")}</CardTitle>
+              <CardSubtitle>{t("personal.vaccineDetail.patient_subtitle", "Child or guardian details")}</CardSubtitle>
             </div>
           </div>
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 text-sm font-body">
-            <dt className="text-neutral-600">Nombre</dt>
-            <dd className="text-neutral-900 font-medium">`${vacuna.infante.nombres} ${vacuna.infante.apellidos}`</dd>
-            <dt className="text-neutral-600">No. de Identidad</dt>
+            <dt className="text-neutral-600">{t("personal.vaccineDetail.name_label", "Name")}</dt>
+            <dd className="text-neutral-900 font-medium">{`${vacuna.infante.nombres} ${vacuna.infante.apellidos}`}</dd>
+            <dt className="text-neutral-600">{t("personal.vaccineDetail.identity_label", "Identity number")}</dt>
             <dd className="text-neutral-900 font-mono">{vacuna.infante.numeroIdentidad ?? "—"}</dd>
-            <dt className="text-neutral-600">Fecha de nacimiento</dt>
+            <dt className="text-neutral-600">{t("personal.vaccineDetail.birthdate_label", "Birth date")}</dt>
             <dd className="text-neutral-900 font-mono">{formatFecha(vacuna.infante.fechaNacimiento)}</dd>
           </dl>
         </Card>
@@ -136,18 +141,18 @@ export function VacunaDetailPage() {
               <Icon name="chart" size={22} />
             </div>
             <div>
-              <CardTitle>Vacuna</CardTitle>
-              <CardSubtitle>Datos del registro</CardSubtitle>
+              <CardTitle>{t("personal.vaccineDetail.vaccine_title", "Vaccine")}</CardTitle>
+              <CardSubtitle>{t("personal.vaccineDetail.vaccine_subtitle", "Record details")}</CardSubtitle>
             </div>
           </div>
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 text-sm font-body">
-            <dt className="text-neutral-600">Tipo</dt>
+            <dt className="text-neutral-600">{t("personal.vaccineDetail.type", "Type")}</dt>
             <dd className="text-neutral-900 font-medium">{vacuna.vacunaNombre}</dd>
-            <dt className="text-neutral-600">Dosis</dt>
-            <dd className="text-neutral-900 font-mono">{`Dosis ${vacuna.numeroDosis}`}</dd>
-            <dt className="text-neutral-600">Centro</dt>
+            <dt className="text-neutral-600">{t("personal.vaccineDetail.dose", "Dose")}</dt>
+            <dd className="text-neutral-900 font-mono">{t("personal.vaccineDetail.dose_value", "Dose {count}", { count: vacuna.numeroDosis })}</dd>
+            <dt className="text-neutral-600">{t("personal.vaccineDetail.center", "Center")}</dt>
             <dd className="text-neutral-900">{vacuna.centroAplicacion?.nombre ?? "—"}</dd>
-            <dt className="text-neutral-600">Aplicada</dt>
+            <dt className="text-neutral-600">{t("personal.vaccineDetail.applied", "Applied")}</dt>
             <dd className="text-neutral-900 font-mono">{formatFecha(vacuna.fechaAplicada)}</dd>
           </dl>
         </Card>
@@ -185,25 +190,31 @@ export function VacunaDetailPage() {
 
       {(vacuna.validadoPor) && (
         <Card className="mt-4 md:mt-5 border-l-4 border-l-neutral-300">
-          <CardTitle>Historial de validación</CardTitle>
+          <CardTitle>{t("personal.vaccineDetail.validation_history_title", "Validation history")}</CardTitle>
           {vacuna.validadoPor && (
             <div className="mt-4">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-secondary-600">Verificada</p>
+              <p className="text-[10px] font-mono uppercase tracking-widest text-secondary-600">
+                {t("personal.vaccineDetail.verified_label", "Verified")}
+              </p>
               <p className="text-sm font-body text-neutral-900 mt-1">
-                `${vacuna.validadoPor.nombres} ${vacuna.validadoPor.apellidos}` · {formatFechaHora(vacuna.fechaValidacion)}
+                {`${vacuna.validadoPor.nombres} ${vacuna.validadoPor.apellidos}`} · {formatFechaHora(vacuna.fechaValidacion)}
               </p>
             </div>
           )}
           {vacuna.estado === "rechazada" && vacuna.motivoRechazo && (
             <div className="mt-4">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-danger-600">Rechazada</p>
+              <p className="text-[10px] font-mono uppercase tracking-widest text-danger-600">
+                {t("personal.vaccineDetail.rejected_label", "Rejected")}
+              </p>
               <p className="text-sm font-body text-neutral-900 mt-1">
                 {vacuna.validadoPor
                   ? `${vacuna.validadoPor.nombres} ${vacuna.validadoPor.apellidos}`
                   : "—"} · {formatFechaHora(vacuna.fechaValidacion)}
               </p>
               {vacuna.motivoRechazo && (
-                <p className="mt-1 text-sm text-neutral-700 font-body">Motivo: {vacuna.motivoRechazo}</p>
+                <p className="mt-1 text-sm text-neutral-700 font-body">
+                  {t("personal.vaccineDetail.reason", "Reason")}: {vacuna.motivoRechazo}
+                </p>
               )}
             </div>
           )}
@@ -213,11 +224,11 @@ export function VacunaDetailPage() {
       <Card className="mt-4 md:mt-5">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Documento</CardTitle>
-            <CardSubtitle>Genera una copia en PDF del registro validado.</CardSubtitle>
+            <CardTitle>{t("personal.vaccineDetail.document_title", "Document")}</CardTitle>
+            <CardSubtitle>{t("personal.vaccineDetail.document_subtitle", "Generate a PDF copy of the validated record.")}</CardSubtitle>
           </div>
-          <Button variant="secondary" disabled title="Próximamente">
-            Descargar PDF
+          <Button variant="secondary" disabled title={t("personal.vaccineDetail.coming_soon", "Coming soon")}>
+            {t("personal.vaccineDetail.download_pdf", "Download PDF")}
           </Button>
         </div>
       </Card>
@@ -226,16 +237,16 @@ export function VacunaDetailPage() {
         <div className="hidden md:block mt-5 card-surface p-5 border-l-4 border-l-primary-600">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="font-display font-semibold text-neutral-900">Validar esta vacuna</p>
+              <p className="font-display font-semibold text-neutral-900">{t("personal.vaccineDetail.validate_section_title", "Validate this vaccine")}</p>
               <p className="text-sm text-neutral-700 font-body mt-0.5">
-                Confirma o rechaza el registro. La decisión queda registrada con tu nombre y hora.
+                {t("personal.vaccineDetail.validate_section_desc", "Confirm or reject the record. The decision is logged with your name and time.")}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="danger" onClick={() => setRejectOpen(true)}>
-                Rechazar
+                {t("personal.vaccineDetail.reject", "Reject")}
               </Button>
-              <Button onClick={() => setConfirmOpen(true)}>Confirmar</Button>
+              <Button onClick={() => setConfirmOpen(true)}>{t("personal.vaccineDetail.confirm", "Confirm")}</Button>
             </div>
           </div>
         </div>
@@ -251,7 +262,7 @@ export function VacunaDetailPage() {
               onClick={() => setRejectOpen(true)}
               className="flex-1"
             >
-              Rechazar
+              {t("personal.vaccineDetail.reject", "Reject")}
             </Button>
             <Button
               fullWidth
@@ -259,7 +270,7 @@ export function VacunaDetailPage() {
               onClick={() => setConfirmOpen(true)}
               className="flex-1"
             >
-              Confirmar
+              {t("personal.vaccineDetail.confirm", "Confirm")}
             </Button>
           </div>
         </div>
@@ -268,24 +279,24 @@ export function VacunaDetailPage() {
       <Dialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
-        title="Confirmar vacuna"
-        description="La validación quedará registrada con tu nombre y la fecha actual."
+        title={t("personal.vaccineDetail.confirm_dialog_title", "Confirm vaccine")}
+        description={t("personal.vaccineDetail.confirm_dialog_desc", "The validation will be recorded with your name and the current date.")}
         size="md"
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmOpen(false)} disabled={verificar.isPending}>
-              Cancelar
+              {t("personal.vaccineDetail.cancel", "Cancel")}
             </Button>
             <Button onClick={verificarForm.handleSubmit(onVerificar)} loading={verificar.isPending}>
-              Confirmar verificación
+              {t("personal.vaccineDetail.confirm_button", "Confirm verification")}
             </Button>
           </>
         }
       >
         <form onSubmit={verificarForm.handleSubmit(onVerificar)}>
           <Textarea
-            label="Nota (opcional)"
-            placeholder="Ej. Evidencia fotográfica clara, lote visible."
+            label={t("personal.vaccineDetail.confirm_note", "Note (optional)")}
+            placeholder={t("personal.vaccineDetail.confirm_placeholder", "E.g. Clear photographic evidence, visible batch.")}
             error={verificarForm.formState.errors.nota?.message}
             fullWidth
             {...verificarForm.register("nota")}
@@ -296,26 +307,26 @@ export function VacunaDetailPage() {
       <Dialog
         open={rejectOpen}
         onClose={() => setRejectOpen(false)}
-        title="Rechazar vacuna"
-        description="Indica el motivo. Este mensaje quedará registrado junto con el rechazo."
+        title={t("personal.vaccineDetail.reject_dialog_title", "Reject vaccine")}
+        description={t("personal.vaccineDetail.reject_dialog_desc", "Provide the reason. This message will be saved with the rejection.")}
         size="md"
         footer={
           <>
             <Button variant="ghost" onClick={() => setRejectOpen(false)} disabled={rechazar.isPending}>
-              Cancelar
+              {t("personal.vaccineDetail.cancel", "Cancel")}
             </Button>
             <Button variant="danger" onClick={rechazarForm.handleSubmit(onRechazar)} loading={rechazar.isPending}>
-              Rechazar
+              {t("personal.vaccineDetail.reject", "Reject")}
             </Button>
           </>
         }
       >
         <form onSubmit={rechazarForm.handleSubmit(onRechazar)}>
           <Textarea
-            label="Motivo de rechazo"
-            placeholder="Mínimo 10 caracteres. Ej. La fotografía del carnet no es legible."
+            label={t("personal.vaccineDetail.reject_reason", "Rejection reason")}
+            placeholder={t("personal.vaccineDetail.reject_placeholder", "Min. 10 characters. e.g. The ID photo is not legible.")}
             error={rechazarForm.formState.errors.motivo?.message}
-            hint="Describe qué debe corregirse para poder validar el registro."
+            hint={t("personal.vaccineDetail.reject_hint", "Describe what needs to be corrected before the record can be validated.")}
             fullWidth
             {...rechazarForm.register("motivo")}
           />
@@ -325,11 +336,11 @@ export function VacunaDetailPage() {
       <Dialog
         open={Boolean(activePhoto)}
         onClose={() => setActivePhoto(null)}
-        title="Evidencia"
+        title={t("personal.vaccineDetail.evidence_title", "Evidence")}
         size="lg"
         footer={
           <Button variant="secondary" onClick={() => setActivePhoto(null)}>
-            Cerrar
+            {t("personal.vaccineDetail.close", "Close")}
           </Button>
         }
       >

@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { diferenciaDias, formatFecha } from "@sncv/shared";
+import { useTranslation } from "@/i18n/i18n";
 import { useEsquemaHijo, useHijos } from "@/hooks/use-padre";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 export function AgendaPage() {
   const params = useParams<{ id: string }>();
   const hijoId = typeof params.id === "string" ? params.id : "";
+  const { t } = useTranslation();
   const { data: hijos } = useHijos();
   const { data, isLoading, isError, refetch } = useEsquemaHijo(hijoId);
   const hijo = hijos?.find((h) => h.id === hijoId);
@@ -24,11 +26,11 @@ export function AgendaPage() {
   }
 
   if (isError) {
-    return <ErrorState message="No pudimos cargar la agenda." onRetry={refetch} />;
+    return <ErrorState message={t("parent.errors.load_schedule", "We couldn't load the schedule.")} onRetry={refetch} />;
   }
 
   if (!data) {
-    return <EmptyState title="Sin datos" description="No se encontró información del hijo." />;
+    return <EmptyState title={t("parent.agenda_no_data_title", "No schedule data")} description={t("parent.agenda_no_data_description", "No information was found for the child.")} />;
   }
 
   const hoy = new Date().toISOString();
@@ -43,7 +45,7 @@ export function AgendaPage() {
           to={`/hijos/${hijoId}`}
           className="text-sm text-primary-600 font-body font-medium hover:underline"
         >
-          ← Volver
+          ← {t("common.back", "Back")}
         </Link>
       </div>
 
@@ -52,15 +54,15 @@ export function AgendaPage() {
           {hijo?.nombres} {hijo?.apellidos}
         </p>
         <h1 className="font-display text-2xl md:text-3xl font-semibold text-neutral-900 leading-tight">
-          Agenda de vacunas
+          {t("parent.agenda_title", "Vaccine schedule")}
         </h1>
         <p className="mt-1 text-sm text-neutral-600 font-body">
-          Próximas vacunas recomendadas según el esquema nacional.
+          {t("parent.agenda_description", "Upcoming recommended vaccines according to the national schedule.")}
         </p>
       </header>
 
       {ordenadas.length === 0 ? (
-        <EmptyState title="Sin agenda próxima" description="No hay vacunas programadas en el corto plazo." />
+        <EmptyState title={t("parent.agenda_empty_title", "No upcoming schedule")} description={t("parent.agenda_empty_description", "There are no vaccines scheduled in the near future.")} />
       ) : (
         <>
           <div className="md:hidden space-y-3">
@@ -73,10 +75,10 @@ export function AgendaPage() {
             <Table>
               <THead>
                 <TR>
-                  <TH>Vacuna</TH>
-                  <TH>Fecha recomendada</TH>
-                  <TH>Estado</TH>
-                  <TH className="text-right">Días</TH>
+                  <TH>{t("parent.schedule_table.vaccine", "Vaccine")}</TH>
+                  <TH>{t("parent.schedule_table.recommended_date", "Recommended date")}</TH>
+                  <TH>{t("parent.schedule_table.status", "Status")}</TH>
+                  <TH className="text-right">{t("parent.schedule_table.days", "Days")}</TH>
                 </TR>
               </THead>
               <TBody>
@@ -94,17 +96,19 @@ export function AgendaPage() {
 }
 
 function EstadoPorDias({ dias }: { dias: number }) {
+  const { t } = useTranslation();
+
   if (dias < 0) {
     return (
       <Badge variant="danger">
-        {Math.abs(dias)} {Math.abs(dias) === 1 ? "día vencida" : "días vencida"}
+        {t("parent.status_days.overdue", "{days} day(s) overdue", { days: Math.abs(dias) })}
       </Badge>
     );
   }
   if (dias < 7) {
-    return <Badge variant="warning">{dias} {dias === 1 ? "día" : "días"}</Badge>;
+    return <Badge variant="warning">{t("parent.status_days.days", "{days} day(s)", { days: dias })}</Badge>;
   }
-  return <Badge variant="primary">En {dias} {dias === 1 ? "día" : "días"}</Badge>;
+  return <Badge variant="primary">{t("parent.status_days.scheduled", "In {days} day(s)", { days: dias })}</Badge>;
 }
 
 function AgendaCardMobile({ nombre, fecha, dias }: { nombre: string; fecha: string; dias: number }) {
@@ -122,6 +126,8 @@ function AgendaCardMobile({ nombre, fecha, dias }: { nombre: string; fecha: stri
 }
 
 function AgendaRow({ nombre, fecha, dias }: { nombre: string; fecha: string; dias: number }) {
+  const { t } = useTranslation();
+
   return (
     <TR>
       <TD>
@@ -130,11 +136,11 @@ function AgendaRow({ nombre, fecha, dias }: { nombre: string; fecha: string; dia
       <TD className="font-mono text-xs text-neutral-700">{formatFecha(fecha)}</TD>
       <TD>
         {dias < 0 ? (
-          <Badge variant="danger">Vencida</Badge>
+          <Badge variant="danger">{t("parent.child_detail.overdue", "Overdue")}</Badge>
         ) : dias < 7 ? (
-          <Badge variant="warning">Próxima</Badge>
+          <Badge variant="warning">{t("parent.child_detail.upcoming", "Upcoming")}</Badge>
         ) : (
-          <Badge variant="primary">Programada</Badge>
+          <Badge variant="primary">{t("parent.child_detail.schedule", "Scheduled")}</Badge>
         )}
       </TD>
       <TD className="text-right font-mono text-xs">

@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { usePersonal, useDesactivarPersonal } from "@/hooks/use-admin";
 import { useToast } from "@/components/ui/toast";
+import { useTranslation } from "@/i18n/i18n";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton, EmptyState, ErrorState } from "@/components/ui/feedback";
@@ -11,6 +12,7 @@ import { formatFecha } from "@sncv/shared";
 import { getApiErrorMessage } from "@/api/client";
 
 export function AdminPersonalPage() {
+  const { t } = useTranslation();
   const toast = useToast();
   const [activoFilter, setActivoFilter] = useState<"" | "true" | "false">("");
   const [target, setTarget] = useState<{ id: string; nombre: string } | null>(null);
@@ -30,25 +32,25 @@ export function AdminPersonalPage() {
       <div className="mb-4 md:mb-6 flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl md:text-3xl font-semibold text-neutral-900 leading-tight">
-            Personal de salud
+            {t("admin.personal.title", "Personal de salud")}
           </h1>
           <p className="mt-1 text-sm text-neutral-600 font-body">
-            Enfermeras y enfermeros vinculados a tus centros.
+            {t("admin.personal.description", "Enfermeras y enfermeros vinculados a tus centros.")}
           </p>
         </div>
         <Link to="/admin/personal/nuevo">
-          <Button size="md">Crear nuevo</Button>
+          <Button size="md">{t("admin.personal.create_new", "Crear nuevo")}</Button>
         </Link>
       </div>
 
       <div className="mb-4 card-surface p-4">
         <div className="flex items-center gap-3">
-          <label className="text-sm font-body text-neutral-700">Estado:</label>
+          <label className="text-sm font-body text-neutral-700">{t("admin.personal.status_label", "Estado:")}</label>
           <div className="flex gap-2">
             {[
-              { v: "" as const, label: "Todos" },
-              { v: "true" as const, label: "Activos" },
-              { v: "false" as const, label: "Inactivos" },
+              { v: "" as const, label: t("admin.personal.filter_all", "Todos") },
+              { v: "true" as const, label: t("admin.personal.filter_active", "Activos") },
+              { v: "false" as const, label: t("admin.personal.filter_inactive", "Inactivos") },
             ].map((opt) => (
               <button
                 key={opt.label}
@@ -69,15 +71,21 @@ export function AdminPersonalPage() {
       </div>
       <div className="mb-4">
         <Input
-          label="Búsqueda"
-          placeholder="Buscar por nombre, DNI o código (mín. 2 caracteres)"
+          label={t("admin.personal.search_label", "Búsqueda")}
+          placeholder={t(
+            "admin.personal.search_placeholder",
+            "Buscar por nombre, DNI o código (mín. 2 caracteres)",
+          )}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           fullWidth
         />
         {trimmedSearch.length > 0 && trimmedSearch.length < 2 && (
           <p className="mt-1 text-xs text-neutral-500 font-body">
-            Escribe al menos 2 caracteres para buscar.
+            {t(
+              "admin.personal.search_help",
+              "Escribe al menos 2 caracteres para buscar.",
+            )}
           </p>
         )}
       </div>
@@ -89,16 +97,19 @@ export function AdminPersonalPage() {
           ))}
         </div>
       ) : isError ? (
-        <ErrorState message="No pudimos cargar el personal." onRetry={() => void refetch()} />
+        <ErrorState
+          message={t("admin.personal.error_load", "No pudimos cargar el personal.")}
+          onRetry={() => void refetch()}
+        />
       ) : items.length === 0 ? (
         <EmptyState
-          title="Sin personal"
+          title={t("admin.personal.no_staff", "Sin personal")}
           description={
             activoFilter === "false"
-              ? "No hay personal inactivo."
+              ? t("admin.personal.no_inactive", "No hay personal inactivo.")
               : activoFilter === "true"
-                ? "No hay personal activo."
-                : "Aún no creaste personal en tus centros."
+                ? t("admin.personal.no_active", "No hay personal activo.")
+                : t("admin.personal.no_any", "Aún no creaste personal en tus centros.")
           }
         />
       ) : (
@@ -107,13 +118,13 @@ export function AdminPersonalPage() {
             <table className="w-full text-sm font-body">
               <thead className="bg-neutral-100 text-neutral-700">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium">Nombre</th>
-                  <th className="text-left px-4 py-3 font-medium">No. Identidad</th>
-                  <th className="text-left px-4 py-3 font-medium">Código</th>
-                  <th className="text-left px-4 py-3 font-medium">Centro</th>
-                  <th className="text-left px-4 py-3 font-medium">Estado</th>
-                  <th className="text-left px-4 py-3 font-medium">Creado</th>
-                  <th className="text-right px-4 py-3 font-medium">Acción</th>
+                        <th className="text-left px-4 py-3 font-medium">{t("admin.personal.table.name", "Nombre")}</th>
+                  <th className="text-left px-4 py-3 font-medium">{t("admin.personal.table.identity", "No. Identidad")}</th>
+                  <th className="text-left px-4 py-3 font-medium">{t("admin.personal.table.code", "Código")}</th>
+                  <th className="text-left px-4 py-3 font-medium">{t("admin.personal.table.center", "Centro")}</th>
+                  <th className="text-left px-4 py-3 font-medium">{t("admin.personal.table.status", "Estado")}</th>
+                  <th className="text-left px-4 py-3 font-medium">{t("admin.personal.table.created", "Creado")}</th>
+                  <th className="text-right px-4 py-3 font-medium">{t("admin.personal.table.action", "Acción")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200">
@@ -134,7 +145,7 @@ export function AdminPersonalPage() {
                             : "bg-neutral-200 text-neutral-600")
                         }
                       >
-                        {p.activo ? "Activo" : "Inactivo"}
+                        {p.activo ? t("admin.personal.active", "Activo") : t("admin.personal.inactive", "Inactivo")}
                       </span>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-neutral-600">
@@ -164,13 +175,13 @@ export function AdminPersonalPage() {
       <Dialog
         open={Boolean(target)}
         onClose={() => (desactivar.isPending ? null : setTarget(null))}
-        title="Desactivar personal"
-        description={target ? `Vas a desactivar a ${target.nombre}. No podrá iniciar sesión hasta que se reactive.` : ""}
+        title={t("admin.personal.deactivate_title", "Desactivar personal")}
+        description={target ? t("admin.personal.deactivate_description", "Vas a desactivar a {name}. No podrá iniciar sesión hasta que se reactive.",).replace("{name}", target.nombre) : ""}
         size="md"
         footer={
           <>
             <Button variant="ghost" onClick={() => setTarget(null)} disabled={desactivar.isPending}>
-              Cancelar
+              {t("admin.personal.cancel", "Cancelar")}
             </Button>
             <Button
               variant="danger"
@@ -179,14 +190,14 @@ export function AdminPersonalPage() {
                 if (!target) return
                 desactivar.mutate(target.id, {
                   onSuccess: () => {
-                    toast.success("Personal desactivado")
+                    toast.success(t("admin.personal.deactivation_success", "Personal desactivado"))
                     setTarget(null)
                   },
-                  onError: (err) => toast.error(getApiErrorMessage(err, "No se pudo desactivar")),
+                  onError: (err) => toast.error(getApiErrorMessage(err, t("admin.personal.deactivation_error", "No se pudo desactivar"))),
                 })
               }}
             >
-              Desactivar
+              {t("admin.personal.deactivate_confirm", "Desactivar")}
             </Button>
           </>
         }

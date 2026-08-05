@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { useTranslation } from "@/i18n/i18n";
 import { getApiErrorMessage } from "@/api/client";
 import { loginConEmpleado } from "@/api/auth";
 import { useQuery } from "@tanstack/react-query";
@@ -50,6 +51,7 @@ interface LoginCodeFormProps {
 
 export function LoginCodeForm({ onSuccess, onForgotPassword }: LoginCodeFormProps) {
   const toast = useToast();
+  const { t } = useTranslation();
   const centrosQuery = useCentros();
   const {
     register,
@@ -82,19 +84,16 @@ export function LoginCodeForm({ onSuccess, onForgotPassword }: LoginCodeFormProp
   return (
     <form onSubmit={handleSubmit((v) => mutation.mutate(v))} noValidate className="w-full max-w-sm flex flex-col">
       <h1 className="text-3xl md:text-4xl font-display font-semibold text-primary-600 mb-8 text-center">
-        Iniciar Sesión
+        {t("login.title", "Iniciar Sesión")}
       </h1>
 
       <div className="mb-4">
-        <label
-          htmlFor="codigoEmpleado"
-          className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2"
-        >
-          Número de empleado
+        <label htmlFor="codigoEmpleado" className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2">
+          {t("login.employee_number", "Número de empleado")}
         </label>
         <Input
           id="codigoEmpleado"
-          placeholder="ENF-001"
+          placeholder={t("login.identity.placeholder", "ENF-001")}
           autoCapitalize="characters"
           autoComplete="off"
           value={watch("codigoEmpleado") ?? ""}
@@ -110,20 +109,14 @@ export function LoginCodeForm({ onSuccess, onForgotPassword }: LoginCodeFormProp
       </div>
 
       <div className="mb-2">
-        <label
-          htmlFor="centroSaludId"
-          className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2"
-        >
-          Centro de salud
+        <label htmlFor="centroSaludId" className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2">
+          {t("login.center.label", "Centro de salud")}
         </label>
         <Select
           value={selectedCentro}
           onChange={(v) => setValue("centroSaludId", v, { shouldValidate: true })}
           options={opcionesCentros}
-          placeholder={centrosLoading
-            ? "Cargando centros..."
-            : "Selecciona un centro"
-          }
+          placeholder={centrosLoading ? t("login.center.loading", "Cargando centros...") : t("login.center.placeholder", "Selecciona un centro")}
           error={centrosError ?? errors.centroSaludId?.message}
           fullWidth
           className="text-left"
@@ -132,11 +125,8 @@ export function LoginCodeForm({ onSuccess, onForgotPassword }: LoginCodeFormProp
       </div>
 
       <div className="mb-2">
-        <label
-          htmlFor="password-code"
-          className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2"
-        >
-          Contraseña
+        <label htmlFor="password-code" className="block text-center text-sm md:text-base font-body font-semibold text-primary-600 mb-2">
+          {t("login.password", "Contraseña")}
         </label>
         <Input
           id="password-code"
@@ -155,17 +145,17 @@ export function LoginCodeForm({ onSuccess, onForgotPassword }: LoginCodeFormProp
         onClick={onForgotPassword}
         className="self-end text-sm md:text-base font-display font-semibold text-danger-600 hover:underline mb-6 mt-2"
       >
-        Olvidé mi contraseña
+        {t("login.forgot", "Olvidé mi contraseña")}
       </button>
 
       <Button type="submit" loading={isSubmitting || mutation.isPending} fullWidth size="lg">
-        Iniciar Sesión
+        {t("login.submit", "Iniciar Sesión")}
       </Button>
 
       <p className="mt-6 text-center text-sm text-neutral-600 font-body">
-        ¿No tiene una cuenta?{" "}
+        {t("login.no_account", "¿No tiene una cuenta?")}{" "}
         <Link to="/register" className="text-primary-600 font-medium">
-          Crear cuenta
+          {t("login.create_account", "Crear cuenta")}
         </Link>
       </p>
     </form>

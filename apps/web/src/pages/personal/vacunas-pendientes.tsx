@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "@/i18n/i18n";
 import {
   TIPOS_VACUNA,
   formatFecha,
@@ -27,6 +28,7 @@ function isTipoVacuna(v: string): v is TipoVacuna {
 }
 
 export function VacunasPendientesPage() {
+  const { t } = useTranslation();
   const { activeTenant } = useTenant();
   const [vacunaNombre, setVacunaNombre] = useState("");
   const [search, setSearch] = useState("");
@@ -71,12 +73,15 @@ export function VacunasPendientesPage() {
     <div>
       <PageHeader
         eyebrow={activeTenant?.nombre}
-        title="Vacunas pendientes"
-        description="Bandeja de vacunas registradas por el personal que esperan tu verificación."
+        title={t("personal.pendingVaccines.title", "Vacunas pendientes")}
+        description={t(
+          "personal.pendingVaccines.description",
+          "Bandeja de vacunas registradas por el personal que esperan tu verificación.",
+        )}
         actions={
           <div className="flex items-center gap-2 px-3 h-9 rounded-md border border-neutral-300 bg-white">
             <Icon name="id" size={18} />
-            <span className="text-sm font-body text-neutral-700">Pendientes</span>
+            <span className="text-sm font-body text-neutral-700">{t("personal.pendingVaccines.title", "Vacunas pendientes")}</span>
           </div>
         }
       />
@@ -85,8 +90,8 @@ export function VacunasPendientesPage() {
         <div className="grid grid-cols-12 gap-3 hidden md:grid">
           <div className="col-span-5">
             <Input
-              label="Búsqueda"
-              placeholder="Paciente, RUT, lote o vacuna"
+              label={t("personal.pendingVaccines.search", "Search")}
+              placeholder={t("personal.pendingVaccines.search_placeholder", "Paciente, RUT, lote o vacuna")}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -96,13 +101,13 @@ export function VacunasPendientesPage() {
           </div>
           <div className="col-span-3">
             <Select
-              label="Tipo de vacuna"
+              label={t("personal.pendingVaccines.vaccine_type", "Vaccine type")}
               value={vacunaNombre}
               onChange={(v) => {
                 setVacunaNombre(v);
                 resetCursor();
               }}
-              options={[{ value: "", label: "Todos" }, ...TIPOS_VACUNA.map((t) => ({ value: t, label: t }))]}
+              options={[{ value: "", label: t("personal.pendingVaccines.all", "All") }, ...TIPOS_VACUNA.map((t) => ({ value: t, label: t }))]}
             />
           </div>
           <div className="col-span-1 flex items-end">
@@ -111,15 +116,15 @@ export function VacunasPendientesPage() {
               onClick={clearFilters}
               className="text-xs text-neutral-600 font-body hover:text-neutral-900 pb-2.5"
             >
-              Limpiar
+              {t("personal.pendingVaccines.clear", "Clear")}
             </button>
           </div>
         </div>
 
         <div className="md:hidden space-y-3">
           <Input
-            label="Búsqueda"
-            placeholder="Paciente, RUT, lote o vacuna"
+            label={t("personal.pendingVaccines.search", "Search")}
+            placeholder={t("personal.pendingVaccines.search_placeholder", "Paciente, RUT, lote o vacuna")}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -133,7 +138,7 @@ export function VacunasPendientesPage() {
           >
             <span className="flex items-center gap-2">
               <span aria-hidden>⚙</span>
-              Filtros
+              {t("personal.pendingVaccines.filters_title", "Filters")}
               {activeFilterCount > 0 && (
                 <span className="font-mono text-xs bg-primary-100 text-primary-700 px-1.5 py-0.5 rounded">
                   {activeFilterCount}
@@ -148,35 +153,35 @@ export function VacunasPendientesPage() {
       <BottomSheet
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
-        title="Filtros"
+        title={t("personal.pendingVaccines.filters_title", "Filters")}
         footer={
           <div className="flex gap-2">
             {activeFilterCount > 0 && (
               <Button variant="secondary" fullWidth onClick={clearFilters}>
-                Limpiar
+                {t("personal.pendingVaccines.clear", "Clear")}
               </Button>
             )}
             <Button fullWidth onClick={() => setFiltersOpen(false)}>
-              Aplicar
+              {t("personal.pendingVaccines.apply", "Apply")}
             </Button>
           </div>
         }
       >
         <div className="space-y-4">
           <Select
-            label="Tipo de vacuna"
+            label={t("personal.pendingVaccines.vaccine_type", "Vaccine type")}
             value={vacunaNombre}
             onChange={(v) => {
               setVacunaNombre(v);
               resetCursor();
             }}
-            options={[{ value: "", label: "Todos" }, ...TIPOS_VACUNA.map((t) => ({ value: t, label: t }))]}
+            options={[{ value: "", label: t("personal.pendingVaccines.all", "All") }, ...TIPOS_VACUNA.map((t) => ({ value: t, label: t }))]}
           />
         </div>
       </BottomSheet>
 
       {isError ? (
-        <ErrorState message="No pudimos cargar las vacunas pendientes." onRetry={() => void refetch()} />
+        <ErrorState message={t("personal.pendingVaccines.error_load", "We couldn't load pending vaccines.")} onRetry={() => void refetch()} />
       ) : isLoading ? (
         <div className="card-surface p-6 space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -185,8 +190,11 @@ export function VacunasPendientesPage() {
         </div>
       ) : filteredItems.length === 0 ? (
         <EmptyState
-          title="Sin pendientes"
-          description="No hay vacunas que coincidan con los filtros aplicados."
+          title={t("personal.pendingVaccines.empty_title", "No pending items")}
+          description={t(
+            "personal.pendingVaccines.empty_description",
+            "There are no vaccines matching the applied filters.",
+          )}
         />
       ) : (
         <>
@@ -221,7 +229,7 @@ export function VacunasPendientesPage() {
                         to={`/vacunas/${v.id}`}
                         className="text-sm font-body font-medium text-primary-600 hover:text-primary-700 hover:underline"
                       >
-                        Revisar →
+                        {t("personal.pendingVaccines.review", "Review →")}
                       </Link>
                     </TD>
                   </TR>
@@ -241,7 +249,7 @@ export function VacunasPendientesPage() {
       {data && data.items.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm font-body text-neutral-600">
           <span>
-            {filteredItems.length} de {data.total} pendientes
+            {filteredItems.length} de {data.total} {t("personal.pendingVaccines.total_label", "pending")}
           </span>
           <div className="flex items-center gap-2">
             <button

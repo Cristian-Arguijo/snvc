@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiClient } from "@/api/client";
 import { useToast } from "@/components/ui/toast";
+import { useTranslation } from "@/i18n/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -64,6 +65,7 @@ function formatCodigoEmpleado(value: string): string {
 }
 
 export function AdminCrearPersonalPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
   const { status } = useAuth()
@@ -127,11 +129,11 @@ export function AdminCrearPersonalPage() {
       },
       {
         onSuccess: () => {
-          toast.success("Personal creado");
+          toast.success(t("admin.createStaff.create_success", "Personal creado"));
           navigate("/admin/personal", { replace: true });
         },
         onError: (err) => {
-          const msg = getApiErrorMessage(err, "No se pudo crear el personal");
+          const msg = getApiErrorMessage(err, t("admin.createStaff.create_error", "No se pudo crear el personal"));
           setServerError(msg);
           toast.error(msg);
         },
@@ -143,16 +145,19 @@ export function AdminCrearPersonalPage() {
     <div>
       <div className="mb-3 md:hidden">
         <Link to="/admin/personal" className="text-sm text-primary-600 font-body font-medium hover:underline">
-          ← Personal
+          {t("admin.createStaff.back", "← Personal")}
         </Link>
       </div>
 
       <header className="mb-4 md:mb-6">
         <h1 className="font-display text-2xl md:text-3xl font-semibold text-neutral-900 leading-tight">
-          Crear nuevo personal
+          {t("admin.createStaff.title", "Crear nuevo personal")}
         </h1>
         <p className="mt-1 text-sm text-neutral-600 font-body">
-          La enfermera o enfermero podrá iniciar sesión con el código y contraseña que definas.
+          {t(
+            "admin.createStaff.description",
+            "La enfermera o enfermero podrá iniciar sesión con el código y contraseña que definas.",
+          )}
         </p>
       </header>
 
@@ -160,8 +165,8 @@ export function AdminCrearPersonalPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
-              label="Número de identidad"
-              placeholder="0801-1990-12345"
+              label={t("admin.createStaff.identity", "Número de identidad")}
+              placeholder={t("admin.createStaff.identity_placeholder", "0801-1990-12345")}
               value={watch("numeroIdentidad") ?? ""}
               {...register("numeroIdentidad", {
                 onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -172,8 +177,8 @@ export function AdminCrearPersonalPage() {
               fullWidth
             />
             <Input
-              label="Código de empleado"
-              placeholder="ENF-001"
+              label={t("admin.createStaff.employee_code", "Código de empleado")}
+              placeholder={t("admin.createStaff.employee_code_placeholder", "ENF-001")}
               {...register("codigoEmpleado", {
                 onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                   const formatted = formatCodigoEmpleado(e.target.value)
@@ -186,14 +191,14 @@ export function AdminCrearPersonalPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input label="Nombres" {...register("nombres")} error={errors.nombres?.message} fullWidth />
-            <Input label="Apellidos" {...register("apellidos")} error={errors.apellidos?.message} fullWidth />
+            <Input label={t("admin.createStaff.names", "Nombres")} {...register("nombres")} error={errors.nombres?.message} fullWidth />
+            <Input label={t("admin.createStaff.lastnames", "Apellidos")} {...register("apellidos")} error={errors.apellidos?.message} fullWidth />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Input
-              label="Teléfono"
-              placeholder="9999-9999"
+              label={t("admin.createStaff.phone", "Teléfono")}
+              placeholder={t("admin.createStaff.phone_placeholder", "9999-9999")}
               value={watch("telefono") ?? ""}
               {...register("telefono", {
                 onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -204,19 +209,19 @@ export function AdminCrearPersonalPage() {
               fullWidth
             />
             <Select
-              label="Sexo"
+              label={t("admin.createStaff.sex", "Sexo")}
               value={watch("sexo")}
               onChange={(v) => setValue("sexo", v as "M" | "F" | "O")}
               options={[
-                { value: "M", label: "Masculino" },
-                { value: "F", label: "Femenino" },
-                { value: "O", label: "Otro" },
+                { value: "M", label: t("admin.createStaff.sex_male", "Masculino") },
+                { value: "F", label: t("admin.createStaff.sex_female", "Femenino") },
+                { value: "O", label: t("admin.createStaff.sex_other", "Otro") },
               ]}
               error={errors.sexo?.message}
               fullWidth
             />
             <Input
-              label="Fecha de nacimiento"
+              label={t("admin.createStaff.birthdate", "Fecha de nacimiento")}
               type="date"
               {...register("fechaNacimiento")}
               error={errors.fechaNacimiento?.message}
@@ -225,18 +230,18 @@ export function AdminCrearPersonalPage() {
           </div>
 
           <Select
-            label="Centro de salud"
+            label={t("admin.createStaff.center", "Centro de salud")}
             placeholder={centrosQuery.isLoading ? 
-              "Cargando centros..." 
+              t("admin.createStaff.center_loading", "Cargando centros...") 
               : centrosQuery.data?.length === 0
-                ? "No tienes centros vinculados."  
-              : "Selecciona un centro"}
+                ? t("admin.createStaff.center_empty", "No tienes centros vinculados.")  
+              : t("admin.createStaff.center", "Selecciona un centro")}
             value={watch("centroSaludId") ?? ""}
             onChange={(v) => setValue("centroSaludId", v, { shouldValidate: true })}
             options={opcionesCentros}
             error={
               centrosQuery.data?.length === 0
-                ? "contactá al super admin para vincularte a un centro"
+                ? t("admin.createStaff.center_empty_help", "Contacta al super admin para vincularte a un centro.")
                 : errors.centroSaludId?.message}
             disabled={centrosQuery.isLoading}
             fullWidth
@@ -245,12 +250,12 @@ export function AdminCrearPersonalPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="relative">
               <Input
-                label="Contraseña"
+                label={t("admin.createStaff.password", "Contraseña")}
                 type={showPassword ? "text" : "password"}
                 autoComplete="new-password"
                 {...register("password")}
                 error={errors.password?.message}
-                hint="Mínimo 8 caracteres"
+                hint={t("admin.createStaff.password_hint", "Mínimo 8 caracteres")}
                 fullWidth
                 trailingSlot={
                   <button
@@ -258,13 +263,13 @@ export function AdminCrearPersonalPage() {
                     onClick={() => setShowPassword((s) => !s)}
                     className="text-xs text-primary-600 font-medium hover:underline"
                   >
-                    {showPassword ? "Ocultar" : "Ver"}
+                    {showPassword ? t("admin.createStaff.hide_password", "Ocultar") : t("admin.createStaff.show_password", "Ver")}
                   </button>
                 }
               />
             </div>
             <Input
-              label="Repetir contraseña"
+              label={t("admin.createStaff.confirm_password", "Repetir contraseña")}
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               {...register("confirmPassword")}
@@ -281,10 +286,10 @@ export function AdminCrearPersonalPage() {
 
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={() => navigate("/admin/personal")}>
-              Cancelar
+              {t("admin.createStaff.cancel", "Cancelar")}
             </Button>
             <Button type="submit" loading={isSubmitting || crear.isPending}>
-              Crear personal
+              {t("admin.createStaff.submit", "Crear personal")}
             </Button>
           </div>
         </form>

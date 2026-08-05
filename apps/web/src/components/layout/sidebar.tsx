@@ -2,26 +2,28 @@ import { NavLink } from "react-router-dom";
 import { ROLES, ROLES_LABELS, type Rol } from "@sncv/shared";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/hooks/use-auth";
+import { useTranslation } from "@/i18n/i18n";
 import { Logo } from "@/components/ui/logo";
 import { Icon } from "@/components/ui/icon";
 
 interface NavItem {
   to: string;
-  label: string;
+  labelKey: string;
   icon: "chart" | "globe" | "cog" | "id";
   roles: Rol[];
   badge?: string;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/vacunas", label: "Vacunas pendientes", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/historial", label: "Historial", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/delegaciones", label: "Escanear delegación", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
-  { to: "/admin/dashboard", label: "Dashboard", icon: "chart", roles: [ROLES.ADMINISTRADOR] },
-  { to: "/admin/personal", label: "Personal", icon: "id", roles: [ROLES.ADMINISTRADOR] },
-  { to: "/hijos", label: "Mis hijos", icon: "id", roles: [ROLES.PADRE_ENCARGADO] },
-  { to: "/qr", label: "QR delegación", icon: "cog", roles: [ROLES.PADRE_ENCARGADO] },
+  { to: "/dashboard", labelKey: "layout.sidebar.personal_dashboard", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/vacunas", labelKey: "layout.sidebar.personal_pending_vaccines", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/historial", labelKey: "layout.sidebar.personal_history", icon: "chart", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/delegaciones", labelKey: "layout.sidebar.personal_scan_delegation", icon: "id", roles: [ROLES.PERSONAL_SALUD] },
+  { to: "/admin/dashboard", labelKey: "layout.sidebar.admin_dashboard", icon: "chart", roles: [ROLES.ADMINISTRADOR] },
+  { to: "/admin/personal", labelKey: "layout.sidebar.admin_staff", icon: "id", roles: [ROLES.ADMINISTRADOR] },
+  { to: "/perfil", labelKey: "layout.sidebar.profile", icon: "id", roles: [ROLES.PADRE_ENCARGADO] },
+  { to: "/hijos", labelKey: "layout.sidebar.parent_children", icon: "id", roles: [ROLES.PADRE_ENCARGADO] },
+  { to: "/qr", labelKey: "layout.sidebar.parent_qr_delegation", icon: "cog", roles: [ROLES.PADRE_ENCARGADO] },
 ];
 
 interface SidebarProps {
@@ -30,6 +32,7 @@ interface SidebarProps {
 
 export function Sidebar({ onNavigate }: SidebarProps = {}) {
   const { user } = useAuth();
+  const { t } = useTranslation();
   if (!user) return null;
   const items = NAV_ITEMS.filter((i) => i.roles.includes(user.rol));
 
@@ -64,7 +67,7 @@ export function Sidebar({ onNavigate }: SidebarProps = {}) {
                 >
                   <Icon name={item.icon} size={20} />
                 </span>
-                <span className="flex-1">{item.label}</span>
+                <span className="flex-1">{t(item.labelKey, item.labelKey)}</span>
                 {item.badge && (
                   <span className="font-mono text-[10px] bg-primary-100 text-primary-700 px-1.5 py-0.5 rounded">
                     {item.badge}

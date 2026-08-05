@@ -5,6 +5,7 @@ import { TenantProvider } from "@/store/tenant-context";
 import { ToastProvider } from "@/components/ui/toast";
 import { ErrorBoundary } from "@/components/feedback/error-boundary";
 import { AppRouter } from "@/router";
+import { I18nProvider } from "@/i18n/i18n";
 
 export function App() {
   return (
@@ -13,7 +14,9 @@ export function App() {
         <ToastProvider>
           <AuthProvider>
             <TenantProvider>
-              <AppRouter />
+              <I18nProvider>
+                <AppRouter />
+              </I18nProvider>
             </TenantProvider>
           </AuthProvider>
         </ToastProvider>

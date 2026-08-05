@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/ui/logo";
 import { AuthDecorativeBg } from "@/components/auth/auth-decorative-bg";
+import { useTranslation } from "@/i18n/i18n";
 
 interface LoginFormShellProps {
   children: ReactNode;
@@ -9,6 +10,7 @@ interface LoginFormShellProps {
 }
 
 export function LoginFormShell({ children, onBack, showIllustration = true }: LoginFormShellProps) {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen flex bg-white">
       {showIllustration && (
@@ -28,12 +30,7 @@ export function LoginFormShell({ children, onBack, showIllustration = true }: Lo
       )}
 
       <div className="flex-1 flex flex-col bg-white relative min-h-screen">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Volver"
-          className="absolute top-5 left-5 md:top-8 md:left-8 z-10 h-11 w-11 flex items-center justify-center text-danger-600 hover:bg-neutral-100 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
-        >
+        <button type="button" onClick={onBack} aria-label={t("common.back", "Volver")} className="absolute top-5 left-5 md:top-8 md:left-8 z-10 h-11 w-11 flex items-center justify-center text-danger-600 hover:bg-neutral-100 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600">
           <svg
             width="24"
             height="24"

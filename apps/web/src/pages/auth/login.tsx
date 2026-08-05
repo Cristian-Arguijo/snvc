@@ -10,10 +10,12 @@ import { LoginCodeForm } from "@/components/auth/login-code-form";
 import { ROLES, type AuthSession } from "@sncv/shared";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/components/ui/toast";
+import { useTranslation } from "@/i18n/i18n";
 
 type LoginMethod = "identidad" | "qr" | "empleado";
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const { setSession } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -22,7 +24,7 @@ export function LoginPage() {
 
   const onLoginSuccess = async (session: AuthSession) => {
     await setSession(session);
-    toast.success("Sesión iniciada");
+    toast.success(t("login.success_toast", "Sesión iniciada"));
     const defaultRedirect = session.user.rol === ROLES.PADRE_ENCARGADO ? "/hijos" 
     : session.user.rol === ROLES.ADMINISTRADOR ? "/admin/dashboard" 
     : "/dashboard";
@@ -76,38 +78,20 @@ export function LoginPage() {
             </div>
 
             <p className="text-base font-body font-thin text-neutral-900 mb-2 text-center">
-              Sistema Nacional de Control de Vacunas
+              {t("login.welcome", "Sistema Nacional de Control de Vacunas")}
             </p>
             <h1 className="text-xl md:text-2xl font-display font-semibold text-primary-600 mb-6 text-center tracking-wide">
-              INICIE SESIÓN MEDIANTE:
+              {t("login.methods.title", "INICIE SESIÓN MEDIANTE:")}
             </h1>
 
             <div className="w-full flex flex-col items-center gap-4 mb-8">
-              <LoginMethodButton
-                icon="qr"
-                label="ESCANEAR QR"
-                selected={false}
-                onPress={() => toggle("qr")}
-              />
-              <LoginMethodButton
-                icon="id"
-                label="USAR ID"
-                selected={false}
-                onPress={() => toggle("identidad")}
-              />
-              <LoginMethodButton
-                icon="code"
-                label={"USAR CÓDIGO DE EMPLEADO"}
-                selected={false}
-                onPress={() => toggle("empleado")}
-              />
+              <LoginMethodButton icon="qr" label={t("login.methods.qr", "ESCANEAR QR")} selected={false} onPress={() => toggle("qr")} />
+              <LoginMethodButton icon="id" label={t("login.methods.id", "USAR ID")} selected={false} onPress={() => toggle("identidad")} />
+              <LoginMethodButton icon="code" label={t("login.methods.code", "USAR CÓDIGO DE EMPLEADO")} selected={false} onPress={() => toggle("empleado")} />
             </div>
 
-            <Link
-              to="/register"
-              className="block text-center text-base md:text-lg font-display font-semibold text-danger-600 hover:underline whitespace-pre-line"
-            >
-              {"¿Usuario Nuevo?\nCrea tu cuenta"}
+            <Link to="/register" className="block text-center text-base md:text-lg font-display font-semibold text-danger-600 hover:underline whitespace-pre-line">
+              {t("login.new_user", "¿Usuario Nuevo?\nCrea tu cuenta")}
             </Link>
           </div>
         </div>

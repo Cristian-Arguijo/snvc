@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
 import { getApiErrorMessage } from "@/api/client";
 import { cn } from "@/lib/cn";
+import { useTranslation } from "@/i18n/i18n";
 
 const OTP_LENGTH = 6;
 
@@ -19,6 +20,7 @@ export function VerifyOtpPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
+  const { t } = useTranslation();
   const inputsRef = useRef<Array<HTMLInputElement | null>>([]);
   const userId = (location.state as { userId?: string } | null)?.userId;
 
@@ -55,11 +57,11 @@ export function VerifyOtpPage() {
     mutationFn: verifyOtpRequest,
     onSuccess: (session) => {
       setSession(session);
-      toast.success("Cuenta verificada");
+      toast.success(t("verifyOtp.success", "Cuenta verificada"));
       navigate("/", { replace: true });
     },
     onError: (err) => {
-      toast.error(getApiErrorMessage(err, "Código inválido o expirado"));
+      toast.error(getApiErrorMessage(err, t("verifyOtp.error_invalid", "Código inválido o expirado")));
       setValue("code", "");
       inputsRef.current[0]?.focus();
     },
@@ -114,11 +116,9 @@ export function VerifyOtpPage() {
         </div>
 
         <div className="card-surface p-8">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-600 mb-2">Verificación</p>
-          <h1 className="font-display text-2xl font-semibold text-neutral-900">Ingresa tu código</h1>
-          <p className="mt-1 text-sm text-neutral-600 font-body">
-            Te enviamos un código de 6 dígitos al email con el que te registraste.
-          </p>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-600 mb-2">{t("verifyOtp.small", "Verificación")}</p>
+          <h1 className="font-display text-2xl font-semibold text-neutral-900">{t("verifyOtp.title", "Ingresa tu código")}</h1>
+          <p className="mt-1 text-sm text-neutral-600 font-body">{t("verifyOtp.desc", "Te enviamos un código de 6 dígitos al email con el que te registraste.")}</p>
 
           <form onSubmit={handleSubmit((v) => mutation.mutate(v))} className="mt-6" noValidate>
             <div className="flex justify-center gap-2" role="group" aria-label="Código OTP">
@@ -141,7 +141,7 @@ export function VerifyOtpPage() {
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600",
                     errors.code ? "border-danger-500" : "border-neutral-300",
                   )}
-                  aria-label={`Dígito ${i + 1}`}
+                      aria-label={t("verifyOtp.digit_label", `Dígito ${i + 1}`)}
                 />
               ))}
             </div>
@@ -155,21 +155,19 @@ export function VerifyOtpPage() {
               size="lg"
               className="mt-6"
             >
-              Verificar y entrar
+                  {t("verifyOtp.submit", "Verificar y entrar")}
             </Button>
 
             <p className="mt-4 text-center text-xs text-neutral-600 font-body">
-              ¿No recibiste el código?{" "}
-              <button type="button" className="text-primary-600 font-medium hover:underline">
-                Reenviar
-              </button>
+                  {t("verifyOtp.no_code", "¿No recibiste el código?")}{" "}
+                  <button type="button" className="text-primary-600 font-medium hover:underline">
+                    {t("verifyOtp.resend", "Reenviar")}
+                  </button>
             </p>
 
             <div className="mt-4 p-3 rounded-md border border-neutral-300 bg-tint-cyan">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-600 mb-1">Dev</p>
-              <p className="text-xs text-neutral-700 font-body">
-                El código OTP aparece en la consola del backend (<span className="font-mono">pnpm api</span>).
-              </p>
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-600 mb-1">{t("verifyOtp.dev_label", "Dev")}</p>
+                  <p className="text-xs text-neutral-700 font-body">{t("verifyOtp.dev_hint", "El código OTP aparece en la consola del backend (pnpm api).")}</p>
             </div>
           </form>
         </div>
