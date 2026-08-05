@@ -225,3 +225,53 @@ adminRouter.patch("/personal/:id/desactivar", async (req: AuthRequest, res) => {
     res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
   }
 })
+
+// Reactiva a alguien que quedo desactivado. Es el mismo chequeo de
+// pertenencia al centro que el desactivar, solo cambia el valor que se guarda.
+adminRouter.patch("/personal/:id/activar", async (req: AuthRequest, res) => {
+  if (req.userRol !== "administrador") {
+    res.status(403).json({ error: { code: "forbidden_role", message: "Solo administradores" } })
+    return
+  }
+
+  const targetId = req.params.id
+  const userId = req.userId!
+
+  try {
+    const centroIds = await adminCentroIds(userId)
+    if (centroIds.length === 0) {
+      res.status(403).json({ error: { code: "forbidden_tenant", message: "Sin centros vinculados" } })
+      return
+    }
+
+    const target = await db.query(
+      `SELECT ps.centro_salud_id FROM personal_salud ps
+       WHERE ps.usuario_id = $1`,
+      [targetId]
+    )
+    if (target.rows.length === 0 || !centroIds.includes(target.rows[0].centro_salud_id)) {
+      res.status(403).json({ error: { code: "forbidden_tenant", message: "El personal no pertenece a tus centros" } })
+      return
+    }
+
+    await db.query(`UPDATE usuarios SET activo = true WHERE id = $1`, [targetId])
+    await db.query(`UPDATE personal_salud SET activo = true WHERE usuario_id = $1`, [targetId])
+
+    const fresh = await db.query(
+      `SELECT
+         u.id, u.numero_identidad, u.nombres, u.apellidos, u.telefono,
+         u.activo AS activo_usuario, u.creado_en,
+         ps.codigo_empleado, ps.activo AS activo_personal, ps.municipio_id,
+         ps.centro_salud_id, cs.nombre AS centro_nombre
+       FROM personal_salud ps
+       JOIN usuarios u ON u.id = ps.usuario_id
+       JOIN centros_salud cs ON cs.id = ps.centro_salud_id
+       WHERE u.id = $1`,
+      [targetId]
+    )
+    res.json({ personal: toPersonalItem(fresh.rows[0]) })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: { code: "server_error", message: "Error interno" } })
+  }
+})

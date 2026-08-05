@@ -31,3 +31,8 @@ export async function desactivarPersonal(id: string): Promise<PersonalItem> {
   const { data } = await apiClient.patch<{ personal: PersonalItem }>(`/admin/personal/${id}/desactivar`)
   return data.personal
 }
+
+export async function activarPersonal(id: string): Promise<PersonalItem> {
+  const { data } = await apiClient.patch<{ personal: PersonalItem }>(`/admin/personal/${id}/activar`)
+  return data.personal
+}

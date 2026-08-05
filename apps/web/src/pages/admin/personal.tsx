@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
-import { usePersonal, useDesactivarPersonal } from "@/hooks/use-admin";
+import { usePersonal, useDesactivarPersonal, useActivarPersonal } from "@/hooks/use-admin";
 import { useToast } from "@/components/ui/toast";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,16 @@ export function AdminPersonalPage() {
     ...(trimmedSearch.length >= 2 ? { q: trimmedSearch } : {}),
   });
   const desactivar = useDesactivarPersonal();
+  const activar = useActivarPersonal();
+
+  // Reactiva de una vez, sin dialog de confirmacion (a diferencia de
+  // desactivar, esto no le quita acceso a nadie asi que es de bajo riesgo)
+  const onActivar = (p: { id: string; nombres: string; apellidos: string }) => {
+    activar.mutate(p.id, {
+      onSuccess: () => toast.success(`${p.nombres} ${p.apellidos} reactivado`),
+      onError: (err) => toast.error(getApiErrorMessage(err, "No se pudo reactivar")),
+    });
+  };
 
   const items = data ?? [];
 
@@ -146,7 +156,7 @@ export function AdminPersonalPage() {
                       {p.creadoEn ? formatFecha(p.creadoEn) : "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      {p.activo && (
+                      {p.activo ? (
                         <button
                           type="button"
                           onClick={() =>
@@ -155,6 +165,15 @@ export function AdminPersonalPage() {
                           className="text-sm font-body font-medium text-danger-600 hover:text-danger-700 hover:underline"
                         >
                           Desactivar
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onActivar(p)}
+                          disabled={activar.isPending}
+                          className="text-sm font-body font-medium text-secondary-600 hover:text-secondary-700 hover:underline disabled:opacity-50"
+                        >
+                          Activar
                         </button>
                       )}
                     </td>
