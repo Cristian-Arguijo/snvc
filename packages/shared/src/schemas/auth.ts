@@ -38,25 +38,54 @@ export type LoginMobileInput = z.infer<typeof loginMobileSchema>;
 
 /** Web register: con DNI */
 export const registerStep1Schema = z.object({
-  numeroIdentidad: z.string().regex(/^\d{4}-\d{4}-\d{5}$/, "Formato: 0801-1990-12345"),
+  numeroIdentidad: z
+    .string()
+    .regex(/^\d{4}-\d{4}-\d{5}$/, "Formato: 0801-1990-12345")
+    .refine(
+      (identidad) => Number(identidad.slice(5, 9)) <= new Date().getFullYear(),
+      "El año de la identidad no puede ser mayor al año actual"
+    ),
   nombres: z.string().min(2, "Mínimo 2 caracteres"),
   apellidos: z.string().min(2, "Mínimo 2 caracteres"),
-  telefono: z.string().length(8, "El teléfono debe tener 8 dígitos")
-    .regex(/^\d{8}$/, "Solo dígitos, sin espacios ni guiones"),
+  codigoArea: z.enum(["+504", "+502", "+503", "+505", "+52", "+1"], {
+    required_error: "Selecciona el código de área",
+  }),
+  telefono: z.string().regex(
+    /^(?:\d{4}-\d{4}|\d{3}-\d{4}|\(\d{3}\) \d{3}-\d{4}|\d{3} \d{3} \d{4})$/,
+    "Ingresa un número telefónico válido"
+  ),
   sexo: z.enum(["M", "F", "O"], { required_error: "Selecciona el sexo" }),
   fechaNacimiento: z
     .string()
     .min(1, "Fecha de nacimiento obligatoria")
     .refine(
       (d) => {
-        const date = new Date(d)
+        const [year, month, day] = d.split("-").map(Number)
+        const date = new Date(year, month - 1, day)
         const hoy = new Date()
-        const hace120Anios = new Date()
-        hace120Anios.setFullYear(hoy.getFullYear() - 120)
-        return date <= hoy && date >= hace120Anios
+        const hace12Anios = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate())
+        return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+          && date < hace12Anios
       },
-      { message: "Fecha inválida" }
+      { message: "Debes tener más de 12 años" }
     ),
+}).superRefine(({ codigoArea, telefono }, ctx) => {
+  const formatosPorCodigo: Record<string, RegExp> = {
+    "+504": /^\d{4}-\d{4}$/,
+    "+502": /^\d{4}-\d{4}$/,
+    "+503": /^\d{4}-\d{4}$/,
+    "+505": /^\d{4}-\d{4}$/,
+    "+52": /^\d{3} \d{3} \d{4}$/,
+    "+1": /^\(\d{3}\) \d{3}-\d{4}$/,
+  }
+
+  if (!formatosPorCodigo[codigoArea].test(telefono)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["telefono"],
+      message: "El número no coincide con el formato del código de área seleccionado",
+    })
+  }
 })
 export type RegisterStep1Input = z.infer<typeof registerStep1Schema>
 
