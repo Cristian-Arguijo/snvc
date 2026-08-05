@@ -84,7 +84,7 @@ function mapRowToVacuna(row: Record<string, unknown>) {
 vacunasRouter.get(
   "/",
   requireAuth,
-  requireRole("personal_validacion"),
+  requireRole("personal_salud"),
   requireTenant,
   async (req: AuthRequest, res) => {
     const parsed = vacunasFilterSchema.safeParse(req.query)
@@ -160,7 +160,7 @@ vacunasRouter.get(
 vacunasRouter.get(
   "/historial",
   requireAuth,
-  requireRole("personal_validacion"),
+  requireRole("personal_salud"),
   requireTenant,
   async (req: AuthRequest, res) => {
     const parsed = historialFilterSchema.safeParse(req.query)
@@ -230,7 +230,7 @@ vacunasRouter.get(
 vacunasRouter.get(
   "/:id",
   requireAuth,
-  requireRole("personal_validacion"),
+  requireRole("personal_salud"),
   requireTenant,
   async (req: AuthRequest, res) => {
     const id = Number(req.params.id)
@@ -279,7 +279,7 @@ async function resolveVacunaOrError(id: number, centroId: number, res: import("e
 vacunasRouter.post(
   "/:id/verificar",
   requireAuth,
-  requireRole("personal_validacion"),
+  requireRole("personal_salud"),
   requireTenant,
   async (req: AuthRequest, res) => {
     const id = Number(req.params.id)
@@ -329,7 +329,7 @@ vacunasRouter.post(
 vacunasRouter.post(
   "/:id/rechazar",
   requireAuth,
-  requireRole("personal_validacion"),
+  requireRole("personal_salud"),
   requireTenant,
   async (req: AuthRequest, res) => {
     const id = Number(req.params.id)
